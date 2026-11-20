@@ -32,3 +32,39 @@ src/
     page.tsx
     globals.css
 
+  experience/
+    ExperienceCanvas.tsx
+    ExperienceManager.ts
+    ExperienceState.ts
+    ExperienceEvents.ts
+    CameraDirector.ts
+    ScrollDirector.ts
+    TransitionManager.ts
+    types.ts
+
+  engine/
+    blackhole/
+      BlackHoleEngineAdapter.ts
+      [adapted upstream modules]
+    solar-system/
+      SolarSystemAdapter.ts
+      SolarSystem.ts
+      SolarSystemFactory.ts
+      CelestialBody.ts
+      Star.ts
+      Planet.ts
+      Moon.ts
+      Orbit.ts
+      PlanetMaterials.ts
+      SolarSystemInteraction.ts
+    shared/
+      Renderer.ts
+      SceneManager.ts
+      AssetManager.ts
+      QualityManager.ts
+
+  components/
+    overlays/
+      IntroOverlay.tsx
+      DiscoveryPanel.tsx
+      ProfilePanel.tsx
