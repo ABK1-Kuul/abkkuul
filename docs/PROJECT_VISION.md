@@ -40,3 +40,23 @@ A hybrid of realistic planetary materials and a restrained futuristic interface:
 - glass-like panels with readable contrast;
 - elegant sans-serif typography paired with restrained technical/monospace labels.
 
+Avoid excessive neon, cluttered HUD elements, arcade styling, and visual effects that obscure portfolio content.
+
+## Content mapping
+
+- Central star: owner profile and identity.
+- Planets: projects.
+- Moons: skills meaningfully associated with a project.
+- Satellites: professional experience.
+- Contact destination: collaboration and contact.
+
+Do not invent content. Use placeholders in data until the owner supplies real information.
+
+## Success criteria
+
+- A visitor understands what the owner does quickly.
+- The work is easy to discover and inspect.
+- The cinematic transition feels continuous.
+- The site remains navigable without 3D expertise.
+- It performs acceptably on mid-range mobile devices.
+- Essential content remains available to keyboard and assistive-technology users.
