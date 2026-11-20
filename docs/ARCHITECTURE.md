@@ -68,3 +68,37 @@ src/
       IntroOverlay.tsx
       DiscoveryPanel.tsx
       ProfilePanel.tsx
+      ContactPanel.tsx
+    navigation/
+      JourneyProgress.tsx
+      ChapterNavigation.tsx
+    ui/
+      GlassPanel.tsx
+      ActionButton.tsx
+
+  data/
+    profile.ts
+    projects.ts
+    skills.ts
+    experience.ts
+
+  types/
+    celestial.ts
+    portfolio.ts
+```
+
+This is a target, not a requirement to create empty files in advance. Add files when their responsibilities are implemented.
+
+## Engine lifecycle
+
+`ExperienceCanvas.tsx` should be a client component. It should:
+1. create the experience after the DOM container is mounted;
+2. pass the container and configuration to `ExperienceManager`;
+3. subscribe to typed experience events;
+4. clean up subscriptions and call `destroy()` on unmount;
+5. avoid creating a second engine during React development remounts without cleaning up the first.
+
+`ExperienceManager` coordinates the renderer, scene modules, camera director, scroll director, and transition manager. It should expose a small public API to React rather than leaking internal Three.js objects.
+
+## Suggested public bridge
+
