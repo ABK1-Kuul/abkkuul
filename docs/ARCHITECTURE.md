@@ -102,3 +102,43 @@ This is a target, not a requirement to create empty files in advance. Add files 
 
 ## Suggested public bridge
 
+```ts
+export interface ExperienceAPI {
+  start(): void;
+  destroy(): void;
+  setGuidedProgress(progress: number): void;
+  setCameraMode(mode: "guided" | "free"): void;
+  focusObject(id: string): void;
+  clearSelection(): void;
+  resize(): void;
+  setQuality(quality: "high" | "medium" | "low"): void;
+}
+```
+
+Both upstream engines sit behind this API. `docs/ENGINE_AUDIT.md` defines the internal scene-module contract that each adapter implements.
+
+## State and events
+
+Use React state for visible UI state, such as:
+- current chapter;
+- selected object ID;
+- whether a discovery panel is open;
+- guided/free mode;
+- loading/error/fallback status.
+
+Use imperative engine state for:
+- camera transforms;
+- mesh transforms;
+- shader uniforms;
+- particle buffers;
+- animation clocks.
+
+Use typed events to bridge the two. Example event names:
+- `chapterchange`
+- `objectselect`
+- `objectdeselect`
+- `transitionstart`
+- `transitionend`
+- `qualitychange`
+- `engineerror`
+
