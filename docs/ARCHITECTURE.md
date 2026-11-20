@@ -142,3 +142,35 @@ Use typed events to bridge the two. Example event names:
 - `qualitychange`
 - `engineerror`
 
+## Scene coordination
+
+Use one renderer and one animation loop. Scene modules may own separate `THREE.Scene` instances if needed, but a single render coordinator decides which scene or transition composition is drawn.
+
+Avoid overlapping animation loops. The black-hole engine's existing render loop must be adapted, delegated to, or replaced by a single coordinated loop—not run alongside another loop.
+
+## Camera and scroll
+
+`ScrollDirector` maps page progress to authored chapter progress and camera waypoints. `CameraDirector` applies camera position/orientation changes.
+
+Both upstream engines have their own camera and `OrbitControls`, which capture wheel and touch input. Neither set of controls is carried over: `CameraDirector` writes the camera pose, and a single controls instance is enabled only in free mode. There must be one clear owner of scroll navigation and one clear owner of camera motion.
+
+Do not assume a particular scroll library is required. Start with a robust implementation; add GSAP ScrollTrigger only if it materially improves the timeline and lifecycle.
+
+## Data-driven scene
+
+Projects and their celestial representations belong in typed data. Scene factories consume data and create objects. UI panels consume the same data to render descriptions and links.
+
+Do not hardcode project content into planet classes. The selected solar-system repository is driven by an astronomical catalog (`planets.json`) with hardcoded body names; our port takes typed portfolio data instead.
+
+## Rendering and transitions
+
+The transition may use shared star particles, a shader blend, or carefully coordinated scene composition. The implementation should be selected after inspecting the black-hole renderer and render-target pipeline.
+
+Do not promise a physically accurate passage through a black hole. The transition is a cinematic visual metaphor.
+
+## Error handling
+
+- Detect WebGL initialization failure.
+- Handle WebGL context loss/restoration where feasible.
+- Show a static/DOM fallback if 3D cannot initialize.
+- Keep navigation and contact usable if the experience fails.
