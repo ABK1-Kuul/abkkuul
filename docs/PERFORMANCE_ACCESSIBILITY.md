@@ -13,3 +13,11 @@
 - Lazy-load heavy experience modules when possible.
 - Dispose geometries, materials, textures, render targets, and event listeners on teardown.
 
+## Accessibility
+
+- Respect `prefers-reduced-motion`.
+- Provide a reduced-motion path that skips or simplifies camera travel and transitions.
+- All chapter navigation must be keyboard accessible.
+- Provide DOM controls for selecting projects; do not make raycasting the only selection mechanism.
+- Discovery panels must be readable by screen readers and have sensible focus behavior.
+- Escape/close controls must be available when a panel is open.
