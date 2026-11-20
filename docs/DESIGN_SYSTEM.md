@@ -37,3 +37,21 @@ Initial tokens; refine after the first visual prototype.
 - Background: deep starfield with subtle nebula detail.
 - Orbit paths: delicate and low contrast until focused.
 
+## UI states
+
+Define consistent states for:
+- idle;
+- hover/focus;
+- selected;
+- transitioning;
+- disabled/unavailable;
+- loading/error fallback.
+
+## Responsive behavior
+
+On small screens:
+- simplify background particles and post-processing;
+- reduce the number of visible labels;
+- use tap-to-focus rather than hover;
+- ensure panels fit within the viewport;
+- preserve conventional page navigation and contact access.
