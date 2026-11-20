@@ -20,3 +20,23 @@ This is a visual storytelling metaphor, not a claim that a real black hole is a 
 6. **Experience route** — work history appears as a distinct mission trail, orbital markers, or constellation.
 7. **Contact** — clear contact details and a conventional accessible form.
 
+## Interaction model
+
+- Guided mode: scroll advances through authored camera waypoints.
+- Free mode: visitor can rotate/inspect the environment within sensible limits.
+- Selecting a planet focuses the camera and opens a floating discovery panel.
+- Closing a panel returns to the previous camera state.
+- Scroll can resume the guided journey.
+- Direct chapter navigation is always available.
+- On touch devices, provide explicit touch controls and avoid relying on hover.
+
+## Visual direction
+
+A hybrid of realistic planetary materials and a restrained futuristic interface:
+- deep, near-black space;
+- detailed surfaces and subtle atmospheres;
+- physically inspired lighting;
+- selective gold, cool blue, and violet accents;
+- glass-like panels with readable contrast;
+- elegant sans-serif typography paired with restrained technical/monospace labels.
+
