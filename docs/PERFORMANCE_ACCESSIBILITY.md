@@ -21,3 +21,15 @@
 - Provide DOM controls for selecting projects; do not make raycasting the only selection mechanism.
 - Discovery panels must be readable by screen readers and have sensible focus behavior.
 - Escape/close controls must be available when a panel is open.
+- Do not rely on hover alone.
+- Maintain sufficient text contrast over changing backgrounds.
+- Provide a semantic contact form with labels, validation feedback, and clear submission status.
+- Keep essential content available when WebGL is unsupported or disabled.
+
+## Reliability
+
+- Handle WebGL initialization errors.
+- Handle context loss/restoration where practical.
+- Clean up event listeners and animation loops.
+- Avoid accessing browser-only APIs during server rendering.
+- Test resize, tab visibility, mobile orientation, and route transitions.
