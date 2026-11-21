@@ -77,3 +77,85 @@ Credits come from the upstream README. "Verified" means we read the terms at the
 
 ## 3. Current project
 
+As audited, before Phase 1: the project contained documentation only. There was no `package.json`, source code, or git repository, so there was no build status to report. Local tools: Node 25.1.0, npm 9.9.4. Node 25 is not an LTS release; use an LTS version for the project.
+
+## 4. Black-hole engine
+
+### Structure and dependencies
+
+JavaScript ES modules, about 15 classes and 30 GLSL files. The only runtime dependency is `three` (locked at 0.185.1). It builds with Vite 8 and `vite-plugin-glsl`. All textures are generated at runtime, so there is no asset loading.
+
+### Rendering lifecycle
+
+`new Experience(canvas)` does everything: it creates the renderer, bakes the noise, builds the scenes, UI, and listeners, compiles shaders, and starts its own `requestAnimationFrame` loop.
+
+Each frame:
+
+1. World scene → color target.
+2. Deflection masks → single-channel target.
+3. Composition pass bends and color-shifts the image around the hole.
+4. `UnrealBloomPass`, then a film pass (grain and vignette), to the screen.
+
+In geodesic mode, one full-screen ray-marching quad replaces steps 1–3, with up to 320 steps per pixel. Treat it as a short cinematic moment on strong GPUs, never the default.
+
+### Camera and input
+
+| Source | Behavior | Conflict |
+| --- | --- | --- |
+| `CameraRig` → `OrbitControls` | Drag and wheel zoom on the canvas | **Captures wheel and touch, so the page cannot scroll** |
+| `CameraRig` | Presets, drift, shake, roll, field of view | Competes with `CameraDirector` |
+| `UI` | 10+ single-letter global shortcuts, auto-starting tour | Conflicts with our navigation and keyboard access |
+| `Inspector` | Hover raycasting | Not needed |
+| `Experience` | Reads and writes the URL hash | Conflicts with chapter links |
+
+### Cleanup
+
+`destroy()` exists and covers most GPU resources. From reading the code, it misses:
+
+- the global `keydown` listener and several timers in `UI.js`;
+- the `pointerdown` listener in `CameraRig`;
+- the composer itself and the film pass material.
+
+Context restoration also looks incomplete. The noise texture is baked once in the constructor and is not re-baked afterwards, so the disc would probably lose its texture. Our adapter must re-bake it.
+
+### What to reuse
+
+| Module | Plan |
+| --- | --- |
+| `Physics`, `Noises`, `Stars`, `Nebula`, `Disc`, `BlackHole`, `Jets`, `Distortion` | Reuse, keeping logic and GLSL unchanged |
+| `TidalDisruption` | Reuse. `Disc`, `Jets`, and bloom read its flare value; triggering is optional |
+| `GeodesicView` | Reuse, off by default |
+| Composition, bloom, and film setup in `Experience.js` | Move into the adapter, rendering to a target instead of the screen |
+| `Experience.js` renderer, loop, listeners, share links, screenshots | Replace with the adapter |
+| `CameraRig` | Replace with `CameraDirector`; keep the preset values as waypoint references |
+| `UI`, `Inspector`, `style.css` | Leave out |
+| `AmbientAudio` | Leave out for now; possible opt-in later |
+
+The last three rows remove upstream features on purpose. They are listed here so that nothing is dropped silently.
+
+**Why this is low risk:** the modules only read `scene`, `renderer`, `params`, `physics`, `noises`, `disc`, `tidal`, and `cameraRig.camera` from the `experience` object they are given. The adapter can supply an object of that shape.
+
+### Phase 2 result (2026-12-16)
+
+The engine now runs behind `BlackHoleEngineAdapter`. With matching settings, image statistics matched the live upstream demo: identical for the ray-traced mode, and within 0.2% for the standard mode. On an Intel Iris Xe at 1280×800 it ran at 60 fps, and the ray-traced mode at 13 fps. It has not been tested on a real phone.
+
+Destroying the engine after a lost-and-restored context logs harmless "object does not belong to this context" warnings from Three.js.
+
+### Phase 3 result (2026-12-16)
+
+- The solar system runs behind `SolarSystemAdapter` on the same renderer and loop. It loads after the black hole is visible.
+- Planets come from `src/data/projects.ts`. Surfaces are painted once on the GPU by our own shader, so no image files ship.
+- Tested in headless Chrome on Intel Iris Xe: about 60 fps at 1280×800 and 390×844. One 20 fps reading at phone size did not recur.
+- Destroying the manager after use, or at any point while loading, leaves 0 geometries and 0 textures.
+- Context loss, reduced motion, no WebGL, no JavaScript, keyboard links, and planet clicks were checked.
+- Not tested on a real phone.
+
+### Phase 5 result (2026-12-16)
+
+- `TransitionManager` runs the passage on one `progress` value, so it can stop or reverse anywhere. The scenes swap at 0.5 behind a black screen with light streaks, so only one scene is ever rendered.
+- Shaders now compile in the background before they are used. On a cold load in headless Chrome, the opening scene appears after about 1 s instead of 6.5 s, and the longest main-thread block fell from about 4.1 s to 0.14 s.
+- Three.js makes separate programs for geometry with and without normals, and for canvas and off-screen output. `compileMaterials()` must match the real draw, or the early compile is wasted.
+- The passage runs at 60 fps at 1280×800 on Intel Iris Xe, with a worst frame of 25 ms.
+- Fixed a bug from Phase 3: camera flights did not turn until their last frame.
+- Reduced motion swaps the scenes at once, without the passage.
+
