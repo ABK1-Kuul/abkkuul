@@ -42,3 +42,46 @@ Deliver:
 - resolve conflicting controls;
 - connect engine lifecycle and error events to React.
 
+Acceptance:
+- black-hole scene renders inside the Next.js page;
+- resize, teardown, and route lifecycle work;
+- no duplicate canvas or animation loop;
+- no console errors in normal use.
+
+## Phase 3 — Solar-system foundation
+
+Precondition (met, ADR-006): the solar-system license gate is cleared.
+
+Deliver:
+- adapt the selected KyleGough/solar-system source behind `SolarSystemAdapter`, without its Vite app, DOM UI, or controls;
+- port its shader patches and lighting to the project's Three.js version;
+- star, planets, orbit paths, and optional moons;
+- art-directed scale and spacing;
+- material/shader strategy;
+- typed project-to-planet data mapping;
+- raycast selection and hover/focus state.
+
+Acceptance:
+- celestial bodies are generated from typed portfolio data;
+- only assets with a verified license are shipped, each listed in `THIRD_PARTY_NOTICES.md`;
+- repeated mount/unmount leaves no GPU resources or listeners behind;
+- planets are selectable by pointer and keyboard-accessible DOM controls;
+- camera can focus a selected body;
+- scene remains readable at desktop and mobile sizes.
+
+## Phase 4 — Discovery UI
+
+Deliver:
+- profile panel for central star;
+- project discovery panel;
+- skill/moon association;
+- separate experience/mission representation;
+- close/back behavior.
+
+Acceptance:
+- panel content comes from typed data;
+- selection and panel state stay synchronized;
+- all important information is available in DOM, not only in WebGL.
+
+## Phase 5 — Cinematic transition
+
