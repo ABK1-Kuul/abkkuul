@@ -238,3 +238,84 @@ The black-hole engine sets `THREE.ColorManagement.enabled = false`, a global swi
 
 **Keep it on.** The black hole's custom shaders are unaffected. Only two kinds of color values need explicit linear input: the clear colors and the tidal star's color. Each module then outputs a finished, display-ready image, and the final mix does not convert it again.
 
+### Next.js
+
+| Issue | Resolution |
+| --- | --- |
+| Solar-system modules touch `document` and `window` on import | Remove module-level access; load the experience on the client only with a dynamic import |
+| `.glsl` imports and `#include ../partials/…` rely on a Vite plugin | Store shaders as TypeScript string modules that import their partials, leaving GLSL bodies unchanged. No bundler plugin needed |
+| Black-hole modules are JavaScript | Enable `allowJs` and type only the adapter |
+| React development remounts | Make `destroy()` complete and safe to call twice |
+
+### Other risks
+
+- **Mobile noise texture.** The black hole samples a 32-bit float texture with smooth filtering, which many mobile GPUs do not support. Fall back to half-float.
+- **Memory and fill rate.** Both engines use full-screen targets plus bloom. Run both only during the transition, at reduced resolution.
+- **Antialiasing.** Rendering to targets bypasses the canvas's antialiasing. Enable multisampling on the solar-system target.
+
+## 7. Recommended integration architecture
+
+```text
+React (DOM UI, scroll container, panels, forms)
+   │  ExperienceAPI + typed events
+ExperienceManager ── owns the only renderer, canvas, and loop
+   ├─ ScrollDirector      page progress → chapter progress
+   ├─ CameraDirector      only writer of camera pose; controls in free mode only
+   ├─ QualityManager      pixel ratio, shadows, bloom, particle counts
+   ├─ TransitionManager   chooses the active scene(s) and mix amount
+   ├─ BlackHoleEngineAdapter ─┐
+   ├─ SolarSystemAdapter ─────┤ each renders into a target it is given
+   └─ FinalPass ◄─────────────┘ mix, then output to the canvas
+```
+
+Both adapters implement one internal contract:
+
+```ts
+interface FrameContext {
+  delta: number;    // seconds, clamped
+  elapsed: number;  // seconds
+  camera: THREE.PerspectiveCamera;
+}
+
+interface SceneModule {
+  init(renderer: THREE.WebGLRenderer, signal: AbortSignal): Promise<void>;
+  update(frame: FrameContext): void;
+  render(target: THREE.WebGLRenderTarget | null, camera: THREE.PerspectiveCamera): void;
+  setSize(width: number, height: number, pixelRatio: number): void;
+  setQuality(quality: "high" | "medium" | "low"): void;
+  restoreContext(): void; // re-bake generated textures
+  dispose(): void;        // safe to call twice
+}
+```
+
+`SolarSystemAdapter` also exposes `pick(pointer)` and `getFocusPose(id)`. It reports what was hit and where to look; the directors decide what to do.
+
+Key choices:
+
+- **Separate scenes, one renderer.** The two worlds use different scales, lighting, and color handling. Approved as ADR-007.
+- **Scroll stays native.** The canvas is fixed behind a normally scrolling page and does not capture wheel or touch in guided mode.
+- **Transition.** The camera falls toward the hole, the shadow fills the frame, and the solar system fades in from black through a shared star field. Near-black hides the swap, so both worlds render together only briefly. Reduced motion uses a short crossfade.
+- **No render when hidden.** The loop stops when the tab is hidden or the experience is offscreen.
+
+## 8. Proposed implementation sequence
+
+| Step | Work | Done when |
+| --- | --- | --- |
+| 0 | Send both license requests. Start a git repository | Requests sent |
+| 1 | Phase 1: Next.js and TypeScript shell, `ExperienceManager` with an empty scene, DOM fallback | Builds; repeated mount and unmount leaves no canvas or listeners |
+| 2a | Phase 2: bring in black-hole shaders and scene modules behind the adapter | Matches upstream screenshots at the four camera presets |
+| 2b | Color management, context restore, float fallback, quality levels | Works after a forced context loss and on a real phone |
+| 3a | **License gate.** Then port the body hierarchy and trails with plain materials, from typed placeholder data | Bodies come from data; selection works by pointer and DOM buttons |
+| 3b | Port atmosphere, rings, and star glow to 0.185.1 | No shader errors; patch checks pass |
+| 3c | Planet surfaces from cleared or self-made textures | Every asset is listed in `THIRD_PARTY_NOTICES.md` |
+| 4–7 | Continue `IMPLEMENTATION_PLAN.md` unchanged | Per-phase acceptance |
+
+If the gate is still closed at step 3a, build 3a–3c independently under option 3 in section 2.
+
+## 9. Repositories not selected
+
+| Repository | License | Finding |
+| --- | --- | --- |
+| [OG-Dhai/solar-system-simulator](https://github.com/OG-Dhai/solar-system-simulator) | **None** (README says none has been chosen) | Modular, with useful gas-giant shader ideas and real disposal code. Cannot be reused as is |
+| [anujyadav-dev/solar-system-3d](https://github.com/anujyadav-dev/solar-system-3d) | MIT | One 757-line script on Three.js r128. Its noise-based procedural planet textures need no image files and are the best permissive reference for project planets |
+| [CKret/SOL-Solar-System-Simulation](https://github.com/CKret/SOL-Solar-System-Simulation) | MIT | A 7,272-line script with a .NET backend. Too coupled to extract |
