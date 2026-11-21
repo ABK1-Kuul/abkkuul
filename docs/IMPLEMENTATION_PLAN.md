@@ -85,3 +85,48 @@ Acceptance:
 
 ## Phase 5 — Cinematic transition
 
+Deliver:
+- authored transition from black-hole environment to solar system;
+- transition timing coordinated with camera and scene state;
+- loading/preparation to avoid visible pop-in.
+
+Acceptance:
+- transition reads as one continuous cinematic sequence;
+- no abrupt renderer/canvas replacement;
+- reduced-motion alternative skips or shortens the transition.
+
+## Phase 6 — Guided journey
+
+Deliver:
+- scroll progress and chapter waypoints;
+- guided/free camera modes;
+- direct chapter navigation;
+- progress indicator;
+- selection behavior that does not fight scroll input.
+
+Acceptance:
+- scrolling is stable and predictable;
+- visitor can escape or navigate directly;
+- free exploration can return to guided mode smoothly;
+- touch interaction is supported.
+
+## Phase 7 — Contact, responsive behavior, and polish
+
+Deliver:
+- contact section and accessible form;
+- mobile quality profile;
+- loading states and graceful fallback;
+- performance profiling;
+- keyboard and screen-reader review;
+- final visual polish.
+
+Acceptance:
+- contact works without 3D;
+- no essential interaction requires hover;
+- reduced motion is respected;
+- mobile layout and performance are acceptable;
+- production build succeeds.
+
+## Suggested first Claude Code task
+
+"Read CLAUDE.md and all docs. Do not implement features yet. Inspect the current project and both selected repositories. Produce docs/ENGINE_AUDIT.md and THIRD_PARTY_NOTICES.md with the actual architecture, lifecycle, render loop, controls, dependencies, license, and a safe integration plan. Do not modify upstream engine files."
