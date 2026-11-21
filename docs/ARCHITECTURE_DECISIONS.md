@@ -70,3 +70,37 @@ Record major technical decisions here. Add a date and rationale when a decision 
 
 **Consequence:** There is no separate `ScrollDirector`. `pageBinding.ts` reports the current stop, and `CameraDirector` moves the camera.
 
+## ADR-010 — Our own free camera instead of OrbitControls (2026-12-16)
+
+**Decision:** `ExploreCamera` is one more shot for `CameraDirector`. `exploreInput.ts` turns pointer, wheel, and keyboard input into calls such as `drag()` and `zoom()`, and only exists while exploring.
+
+**Reason:** `OrbitControls` writes to the camera itself, which breaks the rule that only `CameraDirector` does. It also can't follow an orbiting planet or handle the upside-down opening view without workarounds.
+
+## ADR-011 — No contact form for now (2026-12-16)
+
+**Decision:** The owner chose to launch without a form. The contact section lists email, phone, LinkedIn, GitHub, and location as normal links.
+
+**Consequence:** The site is fully static and needs no server, API keys, or database. Adding a form later needs an email or form provider, spam protection, and a privacy note.
+
+## ADR-012 — A small system that obeys real laws (2026-12-17)
+
+**Decision:** Approved by the owner, as described in `docs/SOLAR_SYSTEM_STUDY.md`. Sizes, distances, and time stay compressed (ADR-004), but the relationships between them follow physics: Kepler's laws, planet types that suit their distance, and one light that casts every shadow.
+
+**Reason:** The earlier system moved and was lit in ways that looked wrong, and its planets were too alike.
+
+**Consequence:** Planet values live in `src/data/projects.ts`. Orbital periods are calculated, never set by hand. After changing an orbit, a radius, or a project's number of skills, run `npm test`: it fails if a planet's moons could reach a neighbor. Planets have room for four moons that cast shadows. Describe the system as "inspired by real orbital mechanics", not as accurate.
+
+## ADR-013 — Skills are places, and scene time can slow (2026-12-17)
+
+**Decision:** Approved by the owner, as described in `docs/MOONS_EXPLORE_STUDY.md`. Each skill is recorded once, in `src/data/skills.ts`, with a family that decides its moon's material. A moon's size shows how many projects use the skill, never a skill level.
+
+Each skill has one panel. Inside it, every project that uses the skill is a *place*: an element with its own ID and `data-focus`. Its fragment, such as `#skill-postgresql-at-ecwc`, opens the panel and moves the camera to that project's moon. This extends ADR-008, and the links also work without JavaScript or WebGL.
+
+`ExperienceManager` controls the speed of scene time: 1 normally, and 0.15 while a moon is being reached for. (A pause button was removed at the owner's request; see ADR-014.)
+
+**Consequence:** Anything that moves by itself must follow `frame.elapsed` or `frame.step`. Use `frame.delta` only to ease responses to the visitor, which keep their own pace. After changing skills, run `npm test`.
+
+## ADR-014 — Explore begins with a fall into the black hole (2026-12-17)
+
+**Decision:** Requested by the owner. Explore always starts at the black hole. Zooming in leads through the event horizon into the solar system, where the visitor travels between places. "Skip the fall" and the list of places are always available.
+
