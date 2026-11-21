@@ -32,3 +32,39 @@ Audit notes are in `docs/ENGINE_AUDIT.md`. These remain references only:
 Official Three.js examples:
 https://threejs.org/examples/
 
+## Mandatory due diligence before reuse
+
+For each repository, Claude must inspect:
+- license file and license compatibility;
+- package dependencies and exact Three.js version;
+- module format and bundler assumptions;
+- renderer ownership and animation loop;
+- scene/camera/control architecture;
+- asset sources and asset licenses;
+- whether code is modular enough to extract;
+- whether it introduces a second renderer or conflicting controls;
+- maintenance status and known issues.
+
+Do not infer a license from a repository description or assume that public GitHub code is automatically reusable.
+
+## Preferred integration approach
+
+1. Keep the black-hole engine isolated in `src/engine/blackhole/`.
+2. Create a small adapter that exposes initialization, update/render coordination, resize, input enable/disable, and destruction.
+3. Adapt the selected solar-system source into `src/engine/solar-system/` behind its own adapter, on the same renderer, loop, and Three.js version.
+4. Take only useful, license-compatible techniques from the repositories that were not selected.
+5. Reimplement small pieces cleanly when copying would create tight coupling or incompatible dependencies.
+6. Keep a record of reused code, upstream URL, license, and required attribution in `THIRD_PARTY_NOTICES.md`.
+
+## Avoid
+
+- importing a complete second app into the Next.js app;
+- running two full-screen WebGL canvases;
+- copying large minified files without understanding them;
+- mixing incompatible Three.js versions;
+- adding a large dependency solely for a small helper;
+- using third-party textures without checking redistribution terms.
+
+## Expected outcome
+
+The portfolio owns its scene composition, camera choreography, UI, and content model. Upstream projects contribute selected reusable techniques or isolated modules where technically and legally appropriate.
