@@ -159,3 +159,82 @@ Destroying the engine after a lost-and-restored context logs harmless "object do
 - Fixed a bug from Phase 3: camera flights did not turn until their last frame.
 - Reduced motion swaps the scenes at once, without the passage.
 
+### Phase 7 result (2026-12-16)
+
+- axe-core found no violations on the page, in a panel, or in explore mode. No screen reader was used.
+- Simulated phone (390×844, CPU slowed 6 times, desktop GPU): about 6 s until the 3D scene appears, then 41 to 55 fps at medium quality. Text is readable from the start. A real phone's GPU is weaker, so this is not a substitute for a device test.
+- Transfer size is about 381 KB, with no image textures.
+- Slow frames while loading no longer lower the quality setting.
+- Checked layouts from 360 to 2560 px wide, including landscape phones and 200% zoom.
+
+## 5. Solar-system foundation
+
+### Structure and dependencies
+
+TypeScript, about 25 modules. Runtime dependencies are `three` (locked at 0.153.0) and `lil-gui`. It builds with Vite 4 and Sass. `script.ts` is a top-level script with no exports: importing it starts the app.
+
+### Rendering lifecycle
+
+Each frame:
+
+1. Draws the Sun's bloom layer through an `EffectComposer`.
+2. Draws the full scene to a half-float target with depth.
+3. Mixes the two, using depth so planets hide the Sun's glow.
+4. Runs a second `CSS2DRenderer` for DOM labels.
+
+A spotlight with a variance shadow map of 2048 px, or 4096 px near moons, follows the focused planet. That is too heavy for mobile.
+
+### Camera and input
+
+- `OrbitControls` drives a hidden "fake" camera that is copied to the real one.
+- `FocusTransition` flies between bodies and re-parents the camera to the focused body. It handles interrupted flights and moving targets well. It respects reduced motion for surface pans, but **not** for body-to-body travel.
+- Hover, click, key, and hash listeners are attached across several modules and never removed.
+
+### Cleanup
+
+There is **no teardown**: no loop cancellation, no renderer or texture disposal, and no context-loss handling. Geometry caches, texture counters, and trail state live in module-level variables, so they also survive a React remount.
+
+### Assets
+
+- 16 MB of static files, 5.4 MB of which is two small moon models.
+- Everything loads at startup. Textures would take roughly 240 MB of GPU memory uncompressed, including 45 MB for Io alone.
+
+### What to reuse (once the license gate is cleared)
+
+| Module | Plan |
+| --- | --- |
+| `planetary-object.ts` | Adapt. The orbit → origin → equator → mesh hierarchy is the most valuable part |
+| `focus-transition.ts` | Adapt the flight math into `CameraDirector`, without `OrbitControls` or re-parenting |
+| `atmosphere-glow.ts` | Adapt. Self-contained shader; assumes the star is at the origin |
+| `path.ts`, `orbit-trails.ts` | Adapt. Move shared state into an instance |
+| `rings.ts`, `night-lights.ts`, `dayside-relief.ts` | Port the shaders to r185 |
+| `bloom.ts` | Adapt the depth-masked glow |
+| `lights.ts` | Simplify; make shadows a high-quality option only |
+| `hover-travel.ts` | Adapt the raycast picking; emit events instead of editing the DOM |
+| `scale.ts`, `catalog.ts`, `planets.json` | Replace with typed portfolio data and art-directed scale |
+| `starfield.ts`, `environment-map.ts` | Leave out; share the black-hole star field, which also helps the transition |
+| `script.ts`, `gui.ts`, `loading.ts`, `body-info.ts`, `orbital-nav.ts`, `label.ts`, `poi-probe.ts`, `focus-url.ts`, styles | Leave out; React owns this |
+
+## 6. Compatibility issues
+
+### Three.js version: pin 0.185.1
+
+Use the black-hole engine's version, because its shaders are the harder ones to re-tune. The current release is 0.187.0; upgrade later as a separate step. Changes the solar-system code needs:
+
+| Upstream code | Problem in 0.185.1 | Fix |
+| --- | --- | --- |
+| `#include <encodings_fragment>` in `bloom.ts`, `rings.ts` | Chunk no longer exists; the shader fails | Use `<colorspace_fragment>` |
+| `geometry.position` and `geometry.normal` in `night-lights.ts` | Struct removed; compile error | Use the `geometryPosition` and `geometryNormal` variables |
+| `geometryNormal` in `dayside-relief.ts` | Now declared later in the shader; compile error | Use `nonPerturbedNormal` |
+| `PointLight(0xffffff, 1)` | Legacy light mode removed. Light now falls off with distance squared, so a planet 43 units away gets about 1/1800 of it | Set `decay = 0`, multiply intensity by about π, then tune by eye |
+| ACES tone mapping | r153 applied it when rendering to a target; r185 does not | Apply it explicitly in the final pass |
+| `THREE.Clock` (both engines) | Deprecated, logs a warning | Use our own loop timing |
+
+The night-light and relief patches work by replacing strings in Three.js shader source. If a string stops matching, the patch silently does nothing. Add a check that fails loudly.
+
+### Color management
+
+The black-hole engine sets `THREE.ColorManagement.enabled = false`, a global switch. The solar system needs it on.
+
+**Keep it on.** The black hole's custom shaders are unaffected. Only two kinds of color values need explicit linear input: the clear colors and the tidal star's color. Each module then outputs a finished, display-ready image, and the final mix does not convert it again.
+
