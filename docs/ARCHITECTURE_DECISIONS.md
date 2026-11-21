@@ -104,3 +104,40 @@ Each skill has one panel. Inside it, every project that uses the skill is a *pla
 
 **Decision:** Requested by the owner. Explore always starts at the black hole. Zooming in leads through the event horizon into the solar system, where the visitor travels between places. "Skip the fall" and the list of places are always available.
 
+- **Computed from physics:** the speed of the fall (a free fall from rest far away), the bending of light, the size of the shadow, and the shift in the gas's color and brightness. `freefall.ts` holds the equations and `freefall.test.ts` checks them against known values. `FallView.ts` draws them.
+- **Chosen for the eye:** the gas temperature, the exposure, the widening lens, the extra pull while zooming, and the pace.
+- **Fiction:** coming out into a solar system. Never describe that part as physics.
+
+The last stable orbit, at 3 horizon radii, is where the hole takes over. Zooming out can still escape until the horizon, and not after it. With reduced motion, the fall is a cut.
+
+**Also decided by the owner:**
+
+- Orbits are drawn only for a planet that is pointed at or chosen. Otherwise each planet has a tail that shows 30 seconds of its path.
+- There is no pause button. This leaves WCAG 2.2.2 (Pause, Stop, Hide) unmet for visitors who have not turned on reduced motion in their system settings.
+
+**Consequence:** `FallView.ts` finds its places in the upstream shader by text, and fails with a clear error if an update moves them.
+
+## ADR-015 — Jobs are satellites (2026-12-17)
+
+**Decision:** Requested by the owner. Each job is a satellite, replacing the mission route. The models are existing NASA models, not our own. Connection lines lead to the projects of that job.
+
+**Reason:** Three satellites on equal circular orbits, evenly spaced in angle and tilted alike, form a Walker constellation, the pattern that real fleets such as Galileo use. Their solar panels turn to face the star. Their size is exaggerated, like everything else here (ADR-004).
+
+**Consequence:** A fourth job needs a model in `Satellites.ts`, with the direction its panels face. Record any new model in `THIRD_PARTY_NOTICES.md`.
+
+## ADR-016 — Explore has levels, and the lens follows the shadow (2026-12-17)
+
+**Decision:** From the owner's review; the reasoning is in `docs/EXPLORE_REFINEMENT_GUIDE.md`.
+
+- The black hole, the whole system and a single object are three levels. Zooming out past a limit goes up one level. Leaving the system plays the passage backward, which is as fictional as arriving.
+- One scroll never crosses two levels. `ExploreCamera` holds the limit until a new gesture, and `ExperienceManager` ignores what is left of a scroll after arriving.
+- The lens for the fall is calculated from the size the shadow should have on screen, which always grows. `fallLens` in `freefall.ts` replaces hand-set angles.
+- Destinations are a chart of the system (`SystemChart.tsx`), not a menu.
+- Escape goes up one level, then leaves Explore.
+- At the hole, an upward swipe moves closer. Elsewhere, one finger turns the view.
+
+**Consequence:** Never widen the lens by hand near the hole: `npm test` fails if the shadow shrinks on screen anywhere on the way in.
+
+## Pending decisions
+
+- Hosting provider.
