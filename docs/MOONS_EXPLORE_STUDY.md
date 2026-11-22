@@ -135,3 +135,69 @@ Also:
 >
 > A moon is a skill you can point at, name and follow to wherever else it was used. Explore is not a flight simulator. It is holding a small solar system in your hands: it turns with your finger, glides when you let go, and takes you to anything you choose. You always know where you are, and you can always step back.
 
+**Principles**
+
+1. **Anything named can be chosen.** If it has a label, it responds.
+2. **The world stays under your finger.** Movement matches the hand at every distance.
+3. **Always centered on something.** There is no empty place to end up.
+4. **Motion yields to intent.** When someone reaches for a moon, time slows for them.
+5. **Nothing important lives only in 3D.** Every skill, link and place is also ordinary page content.
+
+## 6. Moons: the target
+
+### 6.1 Looks
+
+Five materials follow the kind of skill. Four of the groups already exist in the Profile section.
+
+| Family | Material | Skills |
+|---|---|---|
+| Languages and frameworks | Gray cratered rock, like our Moon | TypeScript, React, React Native, Electron, PHP, Python |
+| Data | Bright ice with fine dark lines, like Europa | PostgreSQL, MySQL, SQLite |
+| Infrastructure | Dark ground with pale grooves, like Ganymede | Windows Server, Ubuntu packaging, Gradle |
+| Integrations | One dark face and one bright, like Iapetus: two worlds joined | Telegram Mini Apps, Biometric devices, Active Directory/LDAP |
+| Product surfaces *(new group)* | Golden haze, like Titan | CLI, VS Code extension, Web dashboard |
+
+- **The same skill looks the same everywhere.** PostgreSQL is the same ice moon at all three planets.
+- **Size shows reach:** 0.11, 0.13 or 0.15 planet radii for skills used in one, two or three projects. That is about 39, 46 and 53 px in a close-up, up from 33.
+- **Light from the planet** faintly tints each moon's night side.
+- **A faint arc** trails each moon, so the family reads as orbits and not as loose rocks.
+
+### 6.2 Behavior
+
+| State | What happens |
+|---|---|
+| Resting | Moon, faint arc, small name |
+| Reaching | Pointer comes near: the nearest moon gets a thin ring, its name brightens, and time eases to about 15% speed |
+| Focused by keyboard | The same, from the skill's button on the page |
+| Chosen | The camera travels to the moon, with its planet behind, and a small card opens |
+| Connected | Fine lines run to every other planet that uses the skill, and those planets brighten |
+
+**The skill card** shows the skill's name, its family, and "Used in": each project with its tagline, linked. Choosing another project travels to the same skill's moon there. Every word comes from existing data. No descriptions or levels are invented.
+
+**On the page:** each project stop lists its skills as buttons. This also solves the hidden names, because the list never orbits out of sight.
+
+## 7. Explore: the target
+
+### 7.1 Feel
+
+| Action | Target |
+|---|---|
+| Drag | The surface stays under the pointer at every distance |
+| Release | Glides and settles in about a second. Touching again stops it at once |
+| Reaching a limit | Gives a little, then eases back |
+| Zoom | Steady steps. Never closer than just outside the moons |
+| Travel | Smooth flight of 1 to 3 seconds. A drag takes over at any time |
+| Reduced motion | No glide, no slow time, instant moves |
+
+### 7.2 Places
+
+Explore has three levels: **System → Planet → Moon**.
+
+- **Choosing** an object travels there, and the visitor keeps control. A small card gives its name, one line and an "Open project" button. The full panel opens only on request.
+- **Zooming out** past a planet's limit returns to the system. It always leads to more context, so it is safe to do automatically.
+- **Zooming in** on the system while pointing at a planet travels to that planet. Pointing at nothing just stops at the limit.
+- **A path** such as `System › ECWC › PostgreSQL` shows where you are. Each part is a button.
+- **A list of places** offers the star and all eight projects.
+
+### 7.3 Controls
+
