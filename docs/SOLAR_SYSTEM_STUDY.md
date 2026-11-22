@@ -71,3 +71,79 @@ Rings run from 1.35 to 2.2 planet radii with one gap at 1.89. Saturn's main ring
 
 ### 3.1 The planets in numbers
 
+From the [NASA Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/index.html). Negative rotation means backward.
+
+| Planet | Distance (10⁶ km) | Diameter (km) | Year (days) | Rotation (h) | Tilt | Orbit tilt | Eccentricity |
+|---|---|---|---|---|---|---|---|
+| Mercury | 57.9 | 4,879 | 88 | 1407.6 | 0.03° | 7.0° | 0.206 |
+| Venus | 108.2 | 12,104 | 224.7 | −5832.5 | 177.4° | 3.4° | 0.007 |
+| Earth | 149.6 | 12,756 | 365.2 | 23.9 | 23.4° | 0° | 0.017 |
+| Mars | 228.0 | 6,792 | 687 | 24.6 | 25.2° | 1.8° | 0.094 |
+| Jupiter | 778.5 | 142,984 | 4,331 | 9.9 | 3.1° | 1.3° | 0.049 |
+| Saturn | 1,432 | 120,536 | 10,747 | 10.7 | 26.7° | 2.5° | 0.052 |
+| Uranus | 2,867 | 51,118 | 30,589 | −17.2 | 97.8° | 0.8° | 0.047 |
+| Neptune | 4,515 | 49,528 | 59,800 | 16.1 | 28.3° | 1.8° | 0.010 |
+
+What makes it look real is the **variety**: rotation differs by a factor of almost 600, two planets turn backward, and tilts run from 0° to 177°.
+
+### 3.2 Rules worth borrowing
+
+| Rule | What it looks like |
+|---|---|
+| **Kepler's laws.** Orbits are ellipses with the star at one focus, a planet moves fastest when nearest, and period grows as distance^1.5. NASA's values above fit this to within 1.3% for Mercury, Jupiter and Neptune. | The inner system is lively and the outer system stately. |
+| **The frost line.** Beyond it ices add solid material, so [giants can form there while small rocky planets form inside](https://en.wikipedia.org/wiki/Frost_line_(astrophysics)). | Small and rocky near the star, large and gaseous far away. |
+| **Spacing.** Neighbors in our system sit 1.4 to 3.4 times farther out than the last. In systems found by Kepler, [about 1.5 is typical](https://arxiv.org/abs/1706.06204), usually with at least 10 mutual Hill radii between planets. | Gaps grow outward and planets never crowd each other. |
+| **Fast spin flattens giants.** [Saturn](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html) is 9.8% shorter pole to pole, [Jupiter](https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html) 6.5%. | Giants are visibly oval. |
+| **The Roche limit.** [Inside it, loose material spreads into rings; outside it, material gathers](https://en.wikipedia.org/wiki/Roche_limit). | Rings close in, large moons farther out. |
+| **Tidal locking.** Large close moons usually keep one face to the planet. [Io, Europa and Ganymede also keep periods of 1:2:4](https://www.physics.unlv.edu/~jeffery/astro/jupiter/moons/jupiter_galilean_moons_resonance_1b.html). | Moons with a steady face and a rhythm. |
+
+### 3.3 Light
+
+- **Atmospheres** are thin and scatter blue light most. The edge is bright on the day side and reddens near the day–night line. Airless worlds have a hard, clean edge.
+- **Ring shadows** fall on the planet. [Cassini photographed them](https://science.nasa.gov/photojournal/saturns-blue-cranium) as dark bands across Saturn's blue north.
+- **Rings change with angle.** They [brighten suddenly with the light directly behind the viewer](https://en.wikipedia.org/wiki/Opposition_surge). Their [bands differ greatly in density](https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html): the B ring reaches optical depth 2.5, while the Cassini Division stays below 0.1.
+- **The Sun's disk** darkens toward its edge. With a [measured coefficient of about 0.65](https://koreascience.kr/article/JAKO201718155360463.pdf), the edge has 35% of central brightness. Ours has 34%.
+- **The Sun's equator** turns in about 25 days, and higher latitudes turn more slowly.
+- **The corona** has [streamers near the equator in quiet years and on all sides in active ones](https://scied.ucar.edu/image/suns-corona-solar-min-solar-max). The eye sees it only in a total eclipse, so showing it always is an artistic choice.
+
+### 3.4 Small bodies
+
+Asteroids in the main belt average [about a million kilometers apart](https://en.wikipedia.org/wiki/Asteroid_belt). The belt is nearly empty, with gaps cleared by Jupiter's pull. A dense field of tumbling rocks is a film convention.
+
+## 4. The best existing designs
+
+Based on published descriptions, not on hands-on testing. The forum project's claims are its author's own.
+
+| Reference | What it does well | What we take | What we leave |
+|---|---|---|---|
+| [NASA's Eyes](https://www.jpl.nasa.gov/news/explore-the-solar-system-with-nasas-new-and-improved-3d-eyes/) | Scroll-driven journeys alongside free exploration | Our guided-then-free structure is already the same model | True scale, real dates, dense data |
+| [3dsolarsystem.online](https://discourse.threejs.org/t/photorealistic-real-time-solar-system-in-three-js-3dsolarsystem-online/91545) (Three.js) | Physically based scattering, a true shadow cone at night, eclipses on moons, cloud detail that fades in up close | Light that links bodies; detail only when close | 8K textures and its workstation-GPU preset |
+| [Outer Wilds](https://en.wikipedia.org/wiki/Outer_Wilds) | A tiny system with exaggerated Newtonian physics, a distinct identity for every planet, and less detail where there is nothing to find | **Our closest model:** small scale, real rules, one strong idea per planet | Its stylized camping look |
+| [SpaceEngine](https://store.steampowered.com/app/314650/SpaceEngine) | Procedural planets generated on the GPU | Confirms procedural surfaces as a direction | Scope and hardware needs |
+| [Solar System Scope](https://apps.apple.com/app/solar-system-scope/id863969175) | Approachable, with positions from NASA orbital data | Clarity first | Texture-map look, shared by many similar sites |
+| [KyleGough/solar-system](https://github.com/KyleGough/solar-system) (our foundation) | Clean orbit → tilt → spin structure | Already adopted, and it supports this whole plan | – |
+
+For atmospheres, [this article](https://blog.maximeheckel.com/posts/on-rendering-the-sky-sunsets-and-planets/) shows a full approach: 24 steps along the view ray, each with its own march toward the light. That is too heavy for every planet on a phone. Precomputed tables reduce the cost, but add passes and complexity. We need a smaller version (section 7).
+
+## 5. Comparison
+
+| Aspect | Real | Ours | Verdict |
+|---|---|---|---|
+| Orbital speed | Slower outward | Faster outward | **Fix** |
+| Orbit shape | Ellipse, star at a focus | Circle | **Fix** |
+| Orbital planes | Each tilts its own way | Shared tilt axis | **Fix** |
+| Neighbor spacing | 1.4–3.4× | 1.15–1.31× | **Widen** |
+| Type by distance | Rocky, then giants | Unrelated | **Fix** |
+| Spin and tilt | Extreme variety | One spin, 10–25° tilt | **Fix** |
+| Giant shape | Flattened 6–10% | Sphere | **Fix** |
+| Atmosphere | Thin, varied, or absent | Thick and identical | **Fix** |
+| Shadows between bodies | Everywhere | Planet on ring only | **Fix** |
+| Moons | Own surfaces, Kepler speeds | Copies of the planet | **Fix** |
+| Ring proportions | 1.24–2.27 radii | 1.35–2.2 | Keep |
+| Star edge darkening | 35% | 34% | Keep |
+| Star activity | Spots, corona, rotation | Surface flow only | Improve |
+| Sky | Milky Way, steady points | Even scatter, twinkling disks | Improve |
+| Sunlight with distance | 6,000× from Mercury to Neptune | Constant | Hint at it |
+| Star size vs. largest planet | 9.7× | 1.9× | Keep unreal |
+| Distances | Earth is 215 Sun radii away | First planet at 2.4 star radii | Keep unreal |
+
