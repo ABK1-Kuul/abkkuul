@@ -147,3 +147,76 @@ For atmospheres, [this article](https://blog.maximeheckel.com/posts/on-rendering
 | Star size vs. largest planet | 9.7× | 1.9× | Keep unreal |
 | Distances | Earth is 215 Sun radii away | First planet at 2.4 star radii | Keep unreal |
 
+## 6. Design statement
+
+> **A small system that obeys real laws.**
+>
+> We compress size, distance and time so that eight projects can be seen, recognized and reached. We do not bend the rules that connect them. Planets follow Kepler's laws, worlds suit their distance from the star, and one light reaches everything and casts every shadow.
+>
+> Each planet has one idea you can name at a glance. Realism comes from relationships rather than texture: an oval giant, a ring's shadow across clouds, a moon slipping into the dark. The result should feel observed, like a photograph from a probe, and remain calm enough to read beside.
+
+**Principles**
+
+1. **Compress quantities, keep relationships.** Any scale may be unreal. Any order, direction or shadow must be right.
+2. **One strong idea per planet.** Variety in tilt, spin, air and companions comes before more surface detail.
+3. **One light.** If something blocks the star, it casts a shadow.
+4. **Detail follows attention.** Spend rendering time on the planet in focus.
+5. **Reading wins.** Where realism hurts legibility or frame rate, legibility wins.
+
+**Deliberately unreal:** sizes, distances, the speed of time, night-side fill light, colored orbit lines, the always-visible corona, and planet colors chosen for identity. If the site ever describes the system, it should say "inspired by real orbital mechanics", not "accurate".
+
+### 6.1 The proposed planets
+
+Project order, colors and moon counts stay the same, so identities survive. Only Sinq Health changes type.
+
+| # | Project | Idea | Change from today |
+|---|---|---|---|
+| 1 | Dev-Sync | Scorched world locked to the star, pale blue mineral veins | Airless; one face always lit |
+| 2 | Tankua | The living world | Moving clouds, thin blue air, sun glint |
+| 3 | Sinq Authoring Tool | Old violet cratered world | Airless, hard edge; slow backward spin |
+| 4 | Mescott | Small amber desert | Thin dusty air, polar ice |
+| – | *Asteroid belt* | *Marks the frost line* | *New; decorative and unlabeled* |
+| 5 | Sinq Health | Teal storm giant, the largest | **Was an ocean world;** keeps its teal palette |
+| 6 | ECWC | The ringed giant | Flattened; ring shadow across its clouds |
+| 7 | EHTDA | Blue ice giant tipped on its side | 98° tilt, faint bands |
+| 8 | RedFox | Dark red ice world, with cracks like Europa's | Cracks no longer glow as lava |
+
+### 6.2 Starting values
+
+| # | Distance | Radius | Eccentricity | Orbit tilt | Year | Spin | Axis tilt | Flattening |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 5.2 | 0.42 | 0.06 | 4.0° | 2.0 min | locked | 0° | 0 |
+| 2 | 7.7 | 0.56 | 0.02 | 1.8° | 3.6 min | 90 s | 23° | 0 |
+| 3 | 10.3 | 0.50 | 0.03 | 0° | 5.6 min | −400 s | 3° | 0 |
+| 4 | 13.5 | 0.38 | 0.07 | 2.2° | 8.4 min | 95 s | 25° | 0 |
+| 5 | 20.4 | 1.00 | 0.02 | 1.2° | 15.5 min | 40 s | 3° | 0.065 |
+| 6 | 26.6 | 0.98 | 0.03 | 2.4° | 23.1 min | 44 s | 27° | 0.098 |
+| 7 | 32.7 | 0.70 | 0.02 | 0.8° | 31.5 min | 70 s | 98° | 0.02 |
+| 8 | 37.6 | 0.48 | 0.05 | 3.2° | 38.9 min | 240 s | 12° | 0 |
+
+Moons start at 2.1 planet radii (2.5 for ECWC, outside its ring), each 1.15 times farther than the last. 2.1 is still inside the equal-density fluid limit of 2.44, a compromise to keep the system compact. The rigid-body limit is about 1.26.
+
+**Checked:** a 12-hour simulation of these orbits found no moment when one planet's moons could touch a neighbor. The belt has a clear lane between 15.7 and 17.1.
+
+**The cost:** the system becomes 1.9 times wider, and most planets get smaller. Planet close-ups are unaffected because the camera distance scales with the planet. In the overview, planets would look smaller, so it should let the outer orbits run out of frame, as it already partly does, rather than pull back to fit everything. This is the main thing to judge in a first build.
+
+## 7. Improvement plan
+
+Each step can ship alone. "Cost" is expected GPU load and must be measured.
+
+### Step 1 – Orbits and spacing *(highest value; cost: none)*
+- Fix the star squares.
+- Add a typed `orbit` and `spin` block per planet, replacing the distance formula.
+- New `orbits.ts`: pure functions that solve Kepler's equation, with unit tests.
+- Orbit lines become ellipses. Today's line rotates with the planet, which only works for a circle. The fade must move into the line's shader.
+- Retune the overview, star and missions cameras.
+
+*Done when:* periods match Kepler's law within 1%; the clearance simulation passes as a test; every project can be picked and labeled on desktop and phone.
+
+### Step 2 – Planet character *(cost: low)*
+- Apply the table in 6.1: type, spin, tilt, flattening.
+- Atmosphere becomes optional per planet, with its own color, thickness and day–night tint.
+- Dim light gently with distance: about 2.2× across the system instead of the true 52×.
+
+*Done when:* each planet can be identified from a thumbnail with its label hidden.
+
