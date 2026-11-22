@@ -220,3 +220,77 @@ Each step can ship alone. "Cost" is expected GPU load and must be measured.
 
 *Done when:* each planet can be identified from a thumbnail with its label hidden.
 
+### Step 3 – Shadows, rings and moons *(cost: low to medium)*
+- Store ring density in one small strip texture, used by both the ring and its shadow on the planet.
+- Ring brightness responds to viewing angle: brighter with the light behind the viewer, translucent when backlit.
+- Calculate moon and planet shadows directly from their spheres. No shadow maps are needed.
+- Two or three shared moon surfaces (ice, rock, dust), tinted per planet, with Kepler speeds.
+
+*Done when:* a moon's shadow crosses its planet, and moons darken behind it.
+
+### Step 4 – Living surfaces *(cost: medium)*
+- Drifting cloud layer on Tankua. Bands on giants move at different speeds by latitude, with one long-lived storm on Sinq Health.
+- Light scattering in the atmosphere with few steps, only for the planet in focus and only at high quality. Others keep the cheaper edge glow.
+
+*Done when:* frame rate stays within 5% of today in close-ups.
+
+### Step 5 – Star and sky *(cost: medium)*
+- Star rotation that slows toward the poles, a few sunspot groups, a soft corona with streamers, and rare small prominences.
+- A separate sky for this scene: small steady points and a faint procedural Milky Way. It must match the black-hole scene's sky closely enough for the passage between them.
+
+*Done when:* text over the star keeps its contrast, and the passage shows no visible change of sky.
+
+### Step 6 – Asteroid belt *(cost: low; optional)*
+- A sparse belt of roughly 600 instanced rocks, fewer on phones, with one or two gaps. They move at Kepler speeds calculated in the shader.
+
+*Done when:* it reads as faint dust in the overview and never as an obstacle.
+
+**Not recommended:** true scale, n-body gravity (orbits would drift and could break), large texture downloads, comets and lens flares.
+
+**Every step:** lint, type check, production build, the existing panel and touch tests, about 60 fps on the desktop test machine and at least 40 in the simulated phone test. Reduced motion shows a still frame, and the page still works without WebGL.
+
+## 8. Implementation direction
+
+| File | Change |
+|---|---|
+| `src/types/celestial.ts` | Add `orbit`, `spin`, `flattening`, optional `atmosphere`; a `giant` type |
+| `src/data/projects.ts` | Values from 6.1 and 6.2. No change to portfolio content |
+| `src/engine/solar-system/orbits.ts` | **New.** Kepler solver and clearance check |
+| `src/engine/solar-system/PlanetBody.ts` | Split up: moons and rings move to their own files |
+| `src/engine/solar-system/shaders.ts` | Shadows, flattened normals, per-planet atmosphere |
+| `src/engine/solar-system/{StarBody,SkyField,AsteroidBelt}.ts` | **New,** in steps 5 and 6 |
+| `src/engine/solar-system/SolarSystemAdapter.ts` | Use orbit data; retune cameras |
+
+Constraints:
+- No new dependency. Code adapted from anyone else is recorded in `THIRD_PARTY_NOTICES.md`.
+- Still one renderer and one loop. New materials go through `compileMaterials()`, or they will stall on first use.
+- Flattened planets need corrected surface normals, shadows and edge glow, not just a scaled mesh.
+- ADR-004 (art-directed scale) still applies. If approved, add an ADR recording the design statement.
+
+## 9. Decisions for the owner
+
+1. **Wider spacing.** Recommended: accept it. The alternative keeps today's size and shows moons only near the planet in focus. It is more compact, but less honest.
+2. **Sinq Health becomes a giant.** Recommended: yes. Otherwise an ocean world sits beyond the frost line.
+3. **Scope.** Recommended: steps 1 to 3 first, then review. They correct the physics and bring most of the visible change at the lowest rendering cost.
+
+## 10. Limits of this study
+
+- Performance costs for steps 4 to 6 are estimates.
+- The comparison of existing designs relies on descriptions by their makers and by Wikipedia.
+
+## 11. Results of steps 1 to 3 (2026-12-17)
+
+Built as planned, with these differences:
+
+- **Starting positions are chosen per planet** (`orbit.start`). An even spread left most planets out of the overview. Seven of the eight are now in view when a visitor arrives. They drift from there.
+- **Shadows are sharper than physics allows.** Our star is so large for its system that true shadows would blur away.
+- **Seasons start near midsummer,** so the ring and its shadow are well placed on arrival.
+- **EHTDA spins forward at 98° of tilt.** A tilt above 90° already makes it turn backward. The −70 s first proposed would have reversed it twice.
+- **Sinq Health's storm is already there,** but painted on. Moving bands remain in step 4.
+- **ECWC is framed from 25% farther away,** to fit its ring.
+
+Checks:
+
+- `npm test` covers Kepler's laws and 12 hours of clearance between neighbors.
+- The desktop test machine holds about 60 fps at 1280×800. With the frame cap removed, the new version's best frame times match or beat the old one, except at ECWC (6.9 ms against 4.6 ms).
+- On the simulated phone, old and new loaded in the same range (about 12 to 27 s each) while other programs were using the machine. Frame rates there were too noisy to compare, so the target of 40 fps is **not confirmed**. Repeat on a quiet machine or a real phone.
