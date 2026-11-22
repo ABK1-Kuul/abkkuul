@@ -61,3 +61,37 @@ The chart is the one expressive element. Everything around it stays quiet.
 
 ## 4. Leaving a planet or satellite
 
+| Way | Device |
+|---|---|
+| A "Whole system" button on the destination's card | All |
+| Escape goes up one level. The key is shown on the button it presses | Keyboard |
+| Keep zooming or pinching out, with a hint at the limit | Wheel, touchpad, touch |
+| The chart | All, from tablets up |
+
+Escape closes an open panel first, then leaves the planet, then leaves Explore. The "Esc" label moves with it.
+
+## 5. Done when
+
+- The shadow grows at every step of a slow scroll, on wide and tall screens (test).
+- Slow notches, fast notches, a touchpad and buttons can all leave a planet and the system.
+- One long flick never crosses two levels.
+- Everything works by keyboard, by touch, and with reduced motion. No accessibility violations.
+
+## 6. Results
+
+All four points are built, on 2026-12-17.
+
+| Check | Result |
+|---|---|
+| Distance or shadow size reversing while zooming in | Never: in the calculation from 45 to 0.1 radii on three screen shapes, and over 127 live touchpad steps with stray opposite ones |
+| Slow wheel notches to leave a planet from its first view | 9. Before: not in 40 |
+| One strong flick out from a planet | Stops at the whole system |
+| Pushing on at the system's limit | Pulled out to the black hole |
+| Phone | Two to three swipes to fall in. Two pinches leave a planet, or one tap on the card |
+| Keyboard only, and reduced motion | Both directions work |
+| Accessibility scan at the hole, the system and a planet | No violations |
+| Screens | 320, 390, 820, 844 (on its side) and 1280 px wide, without sideways overflow |
+
+On a phone at a planet, the chart is hidden to leave room. The card leads back to it.
+
+Still open: a real touchpad, a real phone, and a screen reader. Touchpads and touch were simulated.
