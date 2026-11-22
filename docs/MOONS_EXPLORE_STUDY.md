@@ -201,3 +201,76 @@ Explore has three levels: **System → Planet → Moon**.
 
 ### 7.3 Controls
 
+One quiet bar along the bottom: the path, then turn (four arrows), zoom, recenter and pause. On phones the arrows sit behind a single "Move" button.
+
+- **Pause** belongs to the whole page, not only to Explore.
+- **First steps:** "Drag to turn" shows until the visitor has dragged. Then "Choose a planet to travel there" shows until they have. Then nothing.
+- **Keyboard:** arrows turn, plus and minus zoom, 0 recenters, Backspace goes up a level, Escape leaves. Places, skills and controls are real buttons.
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ ABKKUUL                Profile Projects Experience   [Exit]  │
+│                                                              │
+│                        ◌ SQLite                              │
+│                   .-""""-.                 ┌───────────────┐ │
+│       ⊙ PostgreSQL        \                │ PostgreSQL    │ │
+│     ‾‾‾‾‾‾‾‾‾\  ECWC       |‾‾‾‾‾‾         │ Data          │ │
+│                '-......-'                  │ Used in       │ │
+│                                            │ · Mescott     │ │
+│                                            │ · ECWC (here) │ │
+│                                            │ · RedFox      │ │
+│                                            └───────────────┘ │
+│  System › ECWC › PostgreSQL     ← ↑ ↓ →   − +   ⟲   ❚❚        │
+└──────────────────────────────────────────────────────────────┘
+```
+
+## 8. Plan
+
+Each step can ship alone. Suggested review points follow steps 2 and 4.
+
+### Step 1 – Moons respond *(foundation)*
+- One skill record per skill, with its family. Projects refer to skills by ID.
+- Moons can be pointed at and chosen. The nearest within 28 px wins, and a moon in front of its planet beats the planet.
+- Ring highlight, slow time, and the page-wide pause button.
+
+*Done when:* a moving moon can be chosen on the first try at least 9 times in 10, with mouse and touch, in an automated test. Pausing stops all motion, and the choice lasts for the visit.
+
+### Step 2 – Skills tell their story
+- The skill card, one per skill, using the same URL approach as other panels (ADR-008), such as `#skill-postgresql`.
+- Skill buttons on every project stop. Connection lines between planets.
+- The five materials, sizes by reach, planet light and orbit arcs.
+
+*Done when:* every skill can be reached by mouse, touch and keyboard, and without WebGL. The card lists exactly the projects that use the skill. `npm test` still shows no moon reaching a neighbor.
+
+**Review.**
+
+### Step 3 – Explore feels right
+- Drag matched to distance, glide, soft limits, recenter and turn buttons.
+- A closest distance that clears every moon.
+
+*Done when:* a point on the surface stays within a few pixels of the pointer through a slow drag at any zoom. No zoom level puts the camera inside a moon's path. Everything works without dragging.
+
+### Step 4 – Explore goes places
+- Three levels, travel on choosing, the small card, zooming between levels, the path and the list of places.
+- First-step hints.
+
+*Done when:* a visitor can go from the system to a skill's moon, on to the same skill at another planet, and back, without leaving Explore. Leaving returns to the same place on the page.
+
+**Review,** then try it with three to five people who have not seen it. Ask them to find which projects use PostgreSQL, and watch where they hesitate in the first 30 seconds.
+
+**Every step:** lint, type check, tests, production build, accessibility scan, about 60 fps on the desktop test machine, and the standing phone target of 40 fps, still to be confirmed on a real phone.
+
+## 9. Implementation direction
+
+| File | Change |
+|---|---|
+| `src/data/skills.ts`, `src/types/portfolio.ts` | **New** skill records and families |
+| `src/engine/solar-system/MoonSystem.ts` | Families, sizes, arcs, ring, planet light |
+| `src/engine/solar-system/ConnectionLines.ts` | **New.** Lines between planets |
+| `src/engine/solar-system/SolarSystemAdapter.ts` | Moons in `pick()` and `getShot()` |
+| `src/experience/ExploreCamera.ts` | Drag by distance, glide, soft limits, levels |
+| `src/experience/exploreInput.ts` | Release speed, new keys |
+| `src/experience/ExperienceManager.ts` | Time scale, pause, travel within Explore |
+| `src/experience/ExploreMode.tsx` | Bar, path, places, hints |
+| `src/components/overlays/SkillPanel.tsx` | **New** skill card |
+
