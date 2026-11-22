@@ -274,3 +274,67 @@ Each step can ship alone. Suggested review points follow steps 2 and 4.
 | `src/experience/ExploreMode.tsx` | Bar, path, places, hints |
 | `src/components/overlays/SkillPanel.tsx` | **New** skill card |
 
+Constraints:
+- **Slow time must be gradual.** Orbits are calculated from the clock, so the clock itself slows. Nothing may jump.
+- Only `CameraDirector` moves the camera. Travel in Explore is another shot for it.
+- React receives small events, such as "arrived at ECWC". It never reads camera or moon positions.
+- No new dependency. Expected cost is small: two more surface maps, thin lines, and no new full-screen pass. This must be measured.
+
+## 10. Decisions for the owner
+
+1. **Skill families.** Is the grouping in 6.1 right? In particular: a new "Product surfaces" group, and Gradle and Ubuntu packaging under Infrastructure.
+2. **Choosing a planet in Explore travels there first,** instead of opening the full panel. Recommended: yes. Outside Explore, nothing changes.
+3. **Order.** Recommended: steps 1 and 2, then your review, then 3 and 4.
+
+## 11. Limits of this study
+
+- Name visibility was sampled at one moment in the orbits, on six planet and screen combinations.
+- No real visitors were observed. The research comes from other products, mostly CAD tools and desktop pointing.
+- The moving-target paper was read in abstract only. The iOS figure comes from developers' measurements, not from Apple.
+- Slow time at 15%, the glide length and the moon sizes are starting values, to be tuned by eye.
+
+## 12. Results of steps 1 and 2
+
+Built on 2026-12-17. The pause button described here was later removed at the owner's request (ADR-014).
+
+| Check | Result |
+|---|---|
+| Moving moon chosen on the first try | Mouse 30 of 32, touch 31 of 32, across all eight planets. Target: 9 in 10 |
+| Moon speed while reaching | 26 px/s falls to 4 px/s |
+| Pause | Both scenes stand completely still. The choice survives a reload |
+| Skill links | All 24 open the right card at the right moon. 18 cards |
+| Without WebGL, without JavaScript, reduced motion | Cards open and links work |
+| Tests, lint, types, build | Pass. No moon can reach a neighbor |
+| Accessibility scan | No violations on the page, a skill card, or Explore |
+
+The mouse test corrects its aim once on the way to the moon, as a hand does.
+
+Changes from the plan:
+
+- **The catch area is 44 px in empty sky,** and 28 px over a planet. With 28 px everywhere, the first test caught only 18 of 25.
+- **The camera keeps to a moon's day side.** The planet is behind the moon for part of each orbit, not always. Staying behind it would show a dark moon half the time.
+- **The ring shows through planets,** so a skill chosen from the list can be found while its moon is hidden.
+
+Still open:
+
+- Frame rate reached 60 fps on planet stops. The skill card was measured only while other programs were loading the computer, where it matched a planet stop.
+- A real phone and a screen reader have not been tried.
+- The pause button cannot be reached while a card is open, because a card makes the rest of the page inactive. Close the card first.
+
+## 13. Results of step 3, with the owner's additions
+
+Built on 2026-12-17, together with the part of step 4 that it needed: traveling on choosing, the small card, zooming out to the system, and the list of places. ADR-014 and ADR-015 record the additions: the fall, satellites, tails, and no pause button.
+
+| Check | Result |
+|---|---|
+| Turning | From straight above to straight below |
+| Zooming out | The whole system fits, even from above. Explore opens from the side that spreads it out best |
+| Moving moon chosen on the first try | Mouse 31 of 32, touch 31 of 32 |
+| Frame rate, desktop test machine | 60 fps in the system. Near the hole 41 to 49, and about 30 while its two views cross over. With other programs loading the computer, 20 to 40 near the hole |
+| Reduced motion | The fall becomes a cut. Places and cards work |
+| Without WebGL | No Explore button. All jobs and projects are in the page |
+| Accessibility scan | No violations at the hole or at a satellite |
+
+Still open: first-step hints, the path, a real phone, and a screen reader.
+
+The controls, limits and Escape were refined after the owner's next review: see `EXPLORE_REFINEMENT_GUIDE.md`.
