@@ -66,3 +66,72 @@ Names disappear when the moon is behind the planet, behind the text panel, or of
 | 7.2 radii (start) | 0.0049 | 0.005, correct |
 | 15.8 radii (farthest) | 0.0117 | 0.005, 2.3× too slow |
 
+**Worth keeping:** it starts exactly where the guided camera was, the center is always an object, limits prevent getting lost, the page never scrolls by accident, and the way out is always visible.
+
+## 3. Research
+
+### 3.1 Real moons
+
+From NASA's [Jupiter](https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html) and [Saturn](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturniansatfact.html) moon fact sheets.
+
+| Moon | Reflects | Character |
+|---|---|---|
+| Enceladus | 100% | Brilliant white ice |
+| Europa | 68% | Pale and smooth, crossed by dark lines |
+| Ganymede | 44% | Dark and light ground side by side |
+| Titan | 22% | Hidden in haze |
+| Callisto | 19% | Dark and cratered |
+| Iapetus | 5% and 50% | One dark face, one bright face |
+
+- **Moons differ more than planets do.** Our three grays miss the most striking thing about them.
+- **All but one of the 13 we checked keep one face to their planet,** as ours already do. The exception is Hyperion, which tumbles.
+- **Moons are lit twice:** by the star, and faintly by light from their planet. Ours have a black night side.
+
+### 3.2 Choosing things that move
+
+- Selecting a moving object is [considerably harder and more error-prone](https://cs.uwaterloo.ca/~mkhasan/moving-target-selection.html) than selecting a still one, because it can slip away at the moment of the click.
+- [Offering a still copy to select](https://www.research.autodesk.com/?p=2310) was strong enough that the paper's other technique beat the standard one only when the still copy was unavailable.
+- Selecting [whichever target is nearest the pointer](https://www.dgp.toronto.edu/papers/tgrossman_CHI2005.pdf) clearly outperforms requiring a direct hit.
+
+### 3.3 Moving through 3D space
+
+The most useful source is Autodesk's [Safe 3D Navigation](https://www.research.autodesk.com/publications/safe-3d-navigation/), based on about 55 people over two years.
+
+- Newcomers got into trouble **within 30 seconds** and had a hard time recovering.
+- When lost, people ignored Home and Undo and kept using the tool in their hand. **Prevention matters more than recovery.**
+- Showing people what they turn around ended a whole class of confusion.
+- Free zoom toward the pointer was **deliberately left out** for novices, because it leads into empty space.
+- A toolbar was not enough. New users did not know where to start.
+
+Also:
+- Animated moves between views [help people build a mental map at no cost in speed](https://www.cs.umd.edu/projects/hcil/jazz/learn/papers/CS-TR-3964.pdf).
+- [iOS scrolling](https://medium.com/@esskeetit/how-uiscrollview-works-e418adc47060) is the glide most people already know. Its speed fades to about a third every half second.
+- [Mapbox](https://docs.mapbox.com/mapbox-gl-js/api/handlers/) also glides after a drag, with a speed limit.
+- NASA's Eyes keeps its [free-flying camera behind a key](https://science.nasa.gov/blogs/eyes/2026/09/03/nasas-eyes-software-august-release-notes/), not in its main controls.
+
+### 3.4 Accessibility rules
+
+- **[Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements) (WCAG 2.2, AA):** anything done by dragging must also work with simple clicks or taps. Keyboard support does not count. W3C's own example is a map with arrow buttons. We have none.
+- **[Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide) (A):** movement that starts by itself, lasts over five seconds and runs beside other content needs a way to pause it. By our reading this covers our background on the whole page. Following the system's reduced-motion setting is good, but it is not a control on the page.
+
+## 4. Judgments
+
+| Question | Decision | Why |
+|---|---|---|
+| Free flight with WASD keys? | **No** | Leads to empty space, which is where newcomers get lost |
+| Zoom toward the pointer? | **No.** Travel to objects instead | Same reason |
+| Should moon size show skill level? | **No** | We would be inventing a measurement |
+| Should moon size mean anything? | **Yes:** how many projects use the skill | True, and already in our data |
+| Should each of 18 skills have its own surface? | **No.** Five families of material | Nobody can tell 18 moons apart at 40 pixels |
+| Inflate a moon to highlight it? | **No.** Draw a ring around it | Inflating breaks its scale and its shadow |
+| Arrows pointing at off-screen planets? | **No.** A short list of places | Less clutter, and it works with a keyboard |
+| A time-speed slider? | **No.** Pause only | More control than visitors need |
+| Sound? | **Not now** | Needs licensed assets and careful opt-in |
+| Move the guided camera back to fit all moons? | **No** | Planets would shrink by a third. Explore can show the family |
+
+## 5. Design statement
+
+> **Every moon is a door, and Explore is how you walk through them.**
+>
+> A moon is a skill you can point at, name and follow to wherever else it was used. Explore is not a flight simulator. It is holding a small solar system in your hands: it turns with your finger, glides when you let go, and takes you to anything you choose. You always know where you are, and you can always step back.
+
