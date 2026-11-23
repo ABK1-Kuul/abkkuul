@@ -22,3 +22,28 @@ export interface Profile {
   languages: readonly string[];
 }
 
+export interface Project {
+  id: string;
+  name: string;
+  tagline: string;
+  organization: string;
+  client?: string;
+  status?: string;
+  problem: string;
+  contribution: string;
+  outcomes: readonly string[];
+  /** Each skill is drawn as a moon. */
+  skills: readonly SkillId[];
+  planet: PlanetAppearance;
+}
+
+export interface Job {
+  /** Starts with "mission-", so it can never match a project. */
+  id: string;
+  organization: string;
+  role: string;
+  period: string;
+  summary: string;
+  points: readonly string[];
+  projectIds: readonly string[];
+}
