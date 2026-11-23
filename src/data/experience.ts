@@ -26,3 +26,13 @@ export const experience: readonly Job[] = [
     organization: "Sinq Technologies PLC",
     role: "Technical Product Lead",
     period: "Mar 2023 – Sep 2025",
+    summary: "Joined as an intern, became an engineer in July 2023 and Technical Product Lead in June 2024.",
+    points: [
+      "Worked with 27+ client teams.",
+      "Led rotating teams of five interns through 15-day review cycles, with each leaver writing the handoff for the next.",
+      "Packaged and shipped an Electron stock-tracking app that replaced paper records at pharmacies in Addis Ababa.",
+      "Led the team that delivered the Azzeman Hotel management system and its booking assistant.",
+    ],
+    projectIds: ["sinq-health", "ecwc", "ehtda", "redfox"],
+  },
+];
