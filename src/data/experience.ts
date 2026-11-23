@@ -17,3 +17,12 @@ export const experience: readonly Job[] = [
     role: "Co-founder, Technical Product Manager",
     period: "Jul 2025 – present",
     summary:
+      "Co-founded with my BitLabs partner. It began as a side project, was licensed in March 2026 and launched publicly in September 2026.",
+    points: [],
+    projectIds: ["dev-sync"],
+  },
+  {
+    id: "mission-sinq",
+    organization: "Sinq Technologies PLC",
+    role: "Technical Product Lead",
+    period: "Mar 2023 – Sep 2025",
