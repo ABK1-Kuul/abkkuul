@@ -33,3 +33,15 @@ export const profile: Profile = {
       school: "BITS College",
       study: "B.Eng. Software Engineering",
       period: "2025 – expected 2028",
+      note: "GPA 3.8/4.0",
+    },
+    {
+      school: "Addis Ababa Science and Technology University",
+      study: "Mechanical Engineering coursework",
+      period: "2022 – 2024",
+      note: "Three years completed in two; no degree awarded",
+    },
+  ],
+  talks: ["Creative Hub Ethiopia", "WeVenture", "ALX Ethiopia", "Tefer.io", "Timbuktoo UniPods"],
+  languages: ["Amharic (native)", "English (fluent)", "Arabic (basic)"],
+};
