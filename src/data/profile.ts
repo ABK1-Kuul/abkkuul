@@ -10,3 +10,15 @@ export const profile: Profile = {
   location: "Addis Ababa, Ethiopia",
   email: "abk1.kul@outlook.com",
   phone: "+251 934 455 338",
+  links: [
+    { label: "LinkedIn", href: "https://linkedin.com/in/abdselamkedir" },
+    { label: "GitHub", href: "https://github.com/ABK1-Kuul" },
+  ],
+  skills: [
+    {
+      group: "Languages and frameworks",
+      items: ["TypeScript", "Node.js", "React", "React Native", "Electron", "Go", "PHP", "Python", "Kotlin", "Java", "C++"],
+    },
+    { group: "Data", items: ["PostgreSQL", "MySQL", "SQLite", "Offline-first sync"] },
+    { group: "Infrastructure", items: ["AWS", "Linux/Ubuntu", "Windows Server", "cPanel", ".deb packaging"] },
+    {
