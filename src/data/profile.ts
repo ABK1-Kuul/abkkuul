@@ -22,3 +22,14 @@ export const profile: Profile = {
     { group: "Data", items: ["PostgreSQL", "MySQL", "SQLite", "Offline-first sync"] },
     { group: "Infrastructure", items: ["AWS", "Linux/Ubuntu", "Windows Server", "cPanel", ".deb packaging"] },
     {
+      group: "Integrations",
+      items: ["REST APIs", "MCP", "Telegram Mini Apps", "Biometric devices", "Active Directory/LDAP"],
+    },
+    { group: "E-learning", items: ["SCORM", "H5P", "xAPI"] },
+    { group: "Security", items: ["ISO-aligned practices", "Role-based access design", "Phishing simulation"] },
+  ],
+  education: [
+    {
+      school: "BITS College",
+      study: "B.Eng. Software Engineering",
+      period: "2025 – expected 2028",
