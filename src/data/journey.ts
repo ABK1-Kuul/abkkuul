@@ -16,3 +16,12 @@ export const journey: readonly Stop[] = [
   { id: "intro", label: "Intro" },
   ...chapters.flatMap(({ id, label }): Stop[] => [
     { id, label, chapter: id },
+    ...(id === "projects"
+      ? projects.map((project) => ({
+          id: projectStop(project.id),
+          label: project.name,
+          chapter: id,
+        }))
+      : []),
+  ]),
+];
