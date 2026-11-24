@@ -135,3 +135,37 @@ export const projects: readonly Project[] = [
       "700+ biometric attendance devices connected",
       "Fewer attendance disputes and shorter month-end queues at HR",
     ],
+    skills: ["sqlite", "postgresql", "windows-server", "biometric-devices"],
+    planet: {
+      radius: 0.98,
+      style: "banded",
+      palette: ["#8a6238", "#bd8d57", "#e8c795", "#fbeed3"],
+      accent: "#f0cf9a",
+      seed: 8,
+      orbit: { distance: 26.6, eccentricity: 0.03, inclination: 2.4, start: 130 },
+      spin: { period: 44, tilt: 27, flattening: 0.098 },
+      atmosphere: { color: "#f0cf9a", height: 0.035 },
+      contrast: 0.75,
+      ring: "#e6cda0",
+    },
+  },
+  {
+    id: "ehtda",
+    name: "EHTDA",
+    tagline: "Automatic payment receipts for truck drivers",
+    organization: "Sinq Technologies",
+    client: "Heavy Truck Drivers Association",
+    problem:
+      "Three accountants checked payments by hand, and drivers visited the office for receipts. A bank API needed a licence the association could not get.",
+    contribution:
+      "As part of the engineering team that owned the full product lifecycle, I helped replace paper records for drivers and truck owners in Ethiopia and Djibouti. We read the bank's own SMS alerts instead of its API, using five SIM routers with redundancy.",
+    outcomes: [
+      "12,000+ drivers and truck owners",
+      "5,000+ transactions at each month start",
+      "Fewer than 1% of messages needed manual review",
+    ],
+    skills: ["python", "php"],
+    planet: {
+      radius: 0.7,
+      style: "banded",
+      palette: ["#17384f", "#2f6d8f", "#80b7d8", "#e2f3fb"],
