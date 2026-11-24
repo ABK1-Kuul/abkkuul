@@ -100,3 +100,38 @@ export const projects: readonly Project[] = [
     tagline: "Hospital records, from paper to one system",
     organization: "Sinq Technologies",
     client: "Legehar Hospital, St. Paul's General Hospital",
+    problem: "Hospital staff ran patient care on paper and Excel records.",
+    contribution:
+      "I won the Legehar tender on my first bid by surveying staff about their daily problems, then using the demo to challenge the tender's requirements. I ran discovery, led the team and wrote code where needed, covering scheduling, billing, reporting, pharmacy, administration and medical data.",
+    outcomes: [
+      "Average waiting time fell from almost 2 hours to about 45 minutes in the first three months",
+      "Delivered in five months",
+      "Live at both hospitals; St. Paul's came by referral",
+    ],
+    skills: ["php", "mysql", "windows-server"],
+    planet: {
+      radius: 1,
+      style: "banded",
+      palette: ["#0f3f4f", "#1c6a75", "#3f9c8f", "#e3f5ee"],
+      accent: "#9be8da",
+      seed: 5,
+      orbit: { distance: 20.4, eccentricity: 0.02, inclination: 1.2, start: 104 },
+      spin: { period: 40, tilt: 3, flattening: 0.065 },
+      atmosphere: { color: "#9be8da", height: 0.04 },
+      storm: true,
+    },
+  },
+  {
+    id: "ecwc",
+    name: "ECWC",
+    tagline: "HR and payroll that keeps working offline",
+    organization: "Sinq Technologies",
+    client: "Construction Workers Corporation",
+    problem:
+      "HR and payroll ran on Excel across 12 regional branches, 8,000+ employees and 1,500+ contractors.",
+    contribution:
+      "I built the offline-first system that lets branches keep working when the network drops, and the payroll logic that pays employees through a bank API after HR verification. I also wrote the proposal that moved hosting from AWS to an on-prem network I designed, and coordinated the device app rollout.",
+    outcomes: [
+      "700+ biometric attendance devices connected",
+      "Fewer attendance disputes and shorter month-end queues at HR",
+    ],
