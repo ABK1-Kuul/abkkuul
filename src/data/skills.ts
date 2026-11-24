@@ -14,3 +14,16 @@ interface SkillRecord {
   name: string;
   family: keyof typeof skillFamilies;
 }
+
+/** Every skill a project uses, named once. Projects refer to them by ID. */
+export const skills = [
+  { id: "typescript", name: "TypeScript", family: "languages" },
+  { id: "react", name: "React", family: "languages" },
+  { id: "react-native", name: "React Native", family: "languages" },
+  { id: "electron", name: "Electron", family: "languages" },
+  { id: "php", name: "PHP", family: "languages" },
+  { id: "python", name: "Python", family: "languages" },
+  { id: "postgresql", name: "PostgreSQL", family: "data" },
+  { id: "mysql", name: "MySQL", family: "data" },
+  { id: "sqlite", name: "SQLite", family: "data" },
+  { id: "windows-server", name: "Windows Server", family: "infrastructure" },
