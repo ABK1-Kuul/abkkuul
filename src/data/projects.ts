@@ -32,3 +32,37 @@ export const projects: readonly Project[] = [
     tagline: "Travel and ticketing inside Telegram",
     organization: "BitLabs Technology",
     problem: "People stayed with rival apps because downloading another one felt like a hassle.",
+    contribution:
+      "We delivered the web version and a Telegram Mini App from one React Native codebase. I wrote the UI and the backend, including the destination and mapping algorithms and user handling.",
+    outcomes: [
+      "37 people booked the first trip (Meskel, Guraghe)",
+      "150+ bookings and 100+ on a waitlist for the next event",
+    ],
+    skills: ["react-native", "telegram-mini-apps"],
+    planet: {
+      radius: 0.56,
+      style: "terrain",
+      palette: ["#0d3550", "#1f6f86", "#4f8a4b", "#d9c48f"],
+      accent: "#86d3e8",
+      seed: 11,
+      orbit: { distance: 7.7, eccentricity: 0.02, inclination: 1.8, start: 165 },
+      spin: { period: 90, tilt: 23 },
+      atmosphere: { color: "#7cc4f5", height: 0.06 },
+    },
+  },
+  {
+    id: "sinq-authoring-tool",
+    name: "Sinq Authoring Tool",
+    tagline: "Course authoring in one Windows app",
+    organization: "BitLabs Technology",
+    status: "Free to download",
+    problem:
+      "Educators could not use Adapt, an open-source course authoring tool, because it needed a command-line setup.",
+    contribution:
+      "Building on a fork of Adapt, I wrote an embedded SQLite data layer to replace its MongoDB dependency, the Electron packaging, a setup wizard and a React editor.",
+    outcomes: ["Used by Iman College", "Used to author RedFox's awareness training"],
+    skills: ["electron", "sqlite", "react"],
+    planet: {
+      radius: 0.5,
+      style: "cratered",
+      palette: ["#3c2a4d", "#6d4d86", "#a68cd7", "#e9dcff"],
