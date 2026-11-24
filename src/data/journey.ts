@@ -8,3 +8,11 @@ export interface Stop {
   /** Navigation entry this stop belongs to, if any. */
   chapter?: string;
 }
+
+export const projectStop = (projectId: string) => `stop-${projectId}`;
+
+/** Every place the guided camera visits, in page order. */
+export const journey: readonly Stop[] = [
+  { id: "intro", label: "Intro" },
+  ...chapters.flatMap(({ id, label }): Stop[] => [
+    { id, label, chapter: id },
