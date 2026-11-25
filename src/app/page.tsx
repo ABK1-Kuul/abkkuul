@@ -22,3 +22,14 @@ export default function Home() {
         </a>
         <ChapterNavigation />
         <div id={EXPLORE_SLOT} />
+      </header>
+      <JourneyProgress />
+      <main id="main" tabIndex={-1}>
+        <section
+          id="intro"
+          className="chapter chapter-intro"
+          data-view="blackhole"
+          data-stop="intro"
+          aria-labelledby="intro-title"
+        >
+          <h1 id="intro-title">{profile.name}</h1>
