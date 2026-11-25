@@ -143,3 +143,46 @@ html[data-exploring] .experience canvas {
   font-size: 0.875rem;
 }
 
+/* Progress along the journey. */
+.journey {
+  position: fixed;
+  top: 50%;
+  right: 0.75rem;
+  z-index: 1;
+  transform: translateY(-50%);
+  transition: opacity 250ms ease-out;
+}
+
+.journey ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey a {
+  position: relative;
+  display: grid;
+  align-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.journey a::after {
+  content: "";
+  justify-self: end;
+  width: 0.7rem;
+  height: 2px;
+  background: rgb(229 232 239 / 0.55);
+  box-shadow: 0 0 0 1px rgb(7 9 14 / 0.5);
+  transition: width 200ms ease-out;
+}
+
+.journey a[data-passed="true"]::after {
+  background: var(--stellar-gold);
+}
+
+.journey a[aria-current]::after,
+.journey a:hover::after,
+.journey a:focus-visible::after {
+  width: 1.4rem;
+}
