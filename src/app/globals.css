@@ -52,3 +52,94 @@ main:focus {
 }
 
 /* The gradient is also the fallback when WebGL is unavailable. */
+.experience {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 70% 30%,
+    var(--nebula-shadow),
+    var(--space-black) 65%
+  );
+}
+
+.experience canvas {
+  display: block;
+  opacity: 0;
+  transition: opacity 800ms ease-out;
+}
+
+.experience[data-status="ready"] canvas {
+  opacity: 1;
+}
+
+/* A cut between the two worlds. The time matches ExperienceManager. */
+html[data-exploring] .experience canvas {
+  transition-duration: 350ms;
+}
+
+.experience-note:not(:empty) {
+  padding: calc(var(--header-height) + 1rem) var(--gutter) 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: var(--gutter);
+  z-index: 2;
+  padding: 0.5rem 1rem;
+  background: var(--space-black);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1;
+  min-height: var(--header-height);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 2rem;
+  padding-inline: var(--gutter);
+  background: linear-gradient(var(--space-black) 40%, transparent);
+}
+
+.chapter-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(0.75rem, 3vw, 2rem);
+  padding: 0;
+  list-style: none;
+}
+
+.chapter-nav a {
+  display: block;
+  padding-block: 0.6rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+
+.chapter-nav a:hover,
+.chapter-nav [aria-current] {
+  color: var(--stellar-gold);
+}
+
+.chapter-nav {
+  margin-left: auto;
+}
+
+#explore-slot .pill {
+  min-height: 2.5rem;
+  padding-block: 0.3rem;
+  background: rgb(7 9 14 / 0.6);
+  font-size: 0.875rem;
+}
+
