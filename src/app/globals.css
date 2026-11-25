@@ -285,3 +285,65 @@ html[data-exploring] .experience canvas {
   min-width: 0;
 }
 
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.control-pill,
+.system-chart,
+.destination-card {
+  border: 1px solid rgb(229 232 239 / 0.14);
+  background: rgb(7 9 14 / 0.78);
+}
+
+.control-pill {
+  display: flex;
+  padding: 0.25rem;
+  border-radius: 2rem;
+}
+
+.control-pill button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 250ms ease-out;
+}
+
+.control-pill button:hover {
+  background: rgb(229 232 239 / 0.1);
+  color: var(--stellar-gold);
+}
+
+.control-pill button:active {
+  background: rgb(232 182 109 / 0.22);
+}
+
+.control-pill button[aria-disabled="true"] {
+  color: inherit;
+  background: none;
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Instruments, each above the controls on its side. */
+.reading {
+  width: 100%;
+  max-width: 10.5rem;
+  padding-inline: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-shadow: 0 0 0.5rem var(--space-black), 0 0 0.2rem var(--space-black);
+  transition: opacity 400ms ease-out;
+}
