@@ -33,3 +33,15 @@ export default function Home() {
           aria-labelledby="intro-title"
         >
           <h1 id="intro-title">{profile.name}</h1>
+          <p className="role">{profile.role}</p>
+          <p className="headline">{profile.headline}</p>
+        </section>
+        <ProfileSection />
+        <ProjectsSection />
+        <ExperienceSection />
+        <ContactSection />
+        <DiscoveryPanels />
+      </main>
+    </>
+  );
+}
