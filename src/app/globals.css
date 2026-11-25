@@ -227,3 +227,61 @@ html[data-exploring] .experience canvas {
 }
 
 /* Free exploration. */
+.explore-surface {
+  position: fixed;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.explore-surface:active {
+  cursor: grabbing;
+}
+
+.explore-surface:focus-visible {
+  outline-offset: -4px;
+}
+
+/* Turning on the left, zooming on the right, and between them what is next. */
+.explore-tools {
+  position: fixed;
+  inset: auto 0 1.25rem;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 0.75rem 1.25rem;
+  padding-inline: var(--gutter);
+  pointer-events: none;
+}
+
+/* Keeps the instruments readable over the bright disc. */
+.explore-tools[data-level="hole"]::before {
+  content: "";
+  position: absolute;
+  inset: -3.5rem 0 -1.25rem;
+  z-index: -1;
+  background: linear-gradient(transparent, rgb(7 9 14 / 0.8) 45%);
+}
+
+.explore-tools :is(button, a, nav) {
+  pointer-events: auto;
+}
+
+.explore-side {
+  display: grid;
+  justify-items: end;
+  gap: 0.6rem;
+}
+
+.explore-side:last-child {
+  justify-items: start;
+}
+
+.explore-center {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
