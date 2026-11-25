@@ -9,3 +9,16 @@ import { EXPLORE_SLOT } from "@/data/anchors";
 import { profile } from "@/data/profile";
 import { ExperienceCanvas } from "@/experience/ExperienceCanvas";
 
+export default function Home() {
+  return (
+    <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <ExperienceCanvas />
+      <header className="site-header">
+        <a className="brand" href="#intro">
+          {profile.brand}
+        </a>
+        <ChapterNavigation />
+        <div id={EXPLORE_SLOT} />
