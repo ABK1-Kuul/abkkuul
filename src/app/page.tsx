@@ -1,0 +1,11 @@
+import { JourneyProgress } from "@/components/navigation/JourneyProgress";
+import { ChapterNavigation } from "@/components/navigation/ChapterNavigation";
+import { DiscoveryPanels } from "@/components/overlays/DiscoveryPanels";
+import { ContactSection } from "@/components/sections/ContactSection";
+import { ExperienceSection } from "@/components/sections/ExperienceSection";
+import { ProfileSection } from "@/components/sections/ProfileSection";
+import { ProjectsSection } from "@/components/sections/ProjectsSection";
+import { EXPLORE_SLOT } from "@/data/anchors";
+import { profile } from "@/data/profile";
+import { ExperienceCanvas } from "@/experience/ExperienceCanvas";
+
