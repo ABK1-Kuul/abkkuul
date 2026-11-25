@@ -10,3 +10,17 @@ const mono = IBM_Plex_Mono({
   weight: "400",
 });
 
+export const metadata: Metadata = {
+  metadataBase: new URL("https://abkkuul.dev"),
+  title: `${profile.name} (${profile.brand}) – ${profile.role}`,
+  description: profile.introduction,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: profile.brand,
+    title: `${profile.name} – ${profile.role}`,
+    description: profile.headline,
+  },
+  twitter: { card: "summary_large_image" },
+};
