@@ -1,0 +1,54 @@
+:root {
+  --space-black: #07090e;
+  --nebula-shadow: #141a25;
+  --stellar-gold: #e8b66d;
+  --starlight: #e5e8ef;
+  --cosmic-blue: #80b7d8;
+  --nebula-violet: #a68cd7;
+  --header-height: 4rem;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--space-black);
+  color: var(--starlight);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  line-height: 1.6;
+  scroll-padding-top: var(--header-height);
+  /* Keeps the layout still when an open panel stops page scrolling. */
+  scrollbar-gutter: stable;
+}
+
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--stellar-gold);
+  outline-offset: 4px;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* The gradient is also the fallback when WebGL is unavailable. */
