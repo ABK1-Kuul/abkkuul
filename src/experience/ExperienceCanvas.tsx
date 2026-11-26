@@ -83,3 +83,32 @@ export function ExperienceCanvas() {
         labels: new Map(
           Array.from(labelLayer.children, (element) => {
             const label = element as HTMLElement;
+            return [label.dataset.object ?? "", label];
+          }),
+        ),
+        quality: window.matchMedia("(pointer: coarse)").matches ? "medium" : "high",
+        reducedMotion: motionQuery.matches,
+      });
+      experience = manager;
+      manager.on("ready", () => {
+        setStatus("ready");
+        setApi(manager);
+      });
+      manager.on("contextlost", () => setStatus("loading"));
+      manager.on("contextrestored", () => setStatus("ready"));
+      manager.on("error", fail);
+      unbindPage = bindPage(manager);
+      await manager.start();
+    };
+
+    motionQuery.addEventListener("change", onMotionChange);
+    mount().catch(fail);
+
+    return () => {
+      cancelled = true;
+      motionQuery.removeEventListener("change", onMotionChange);
+      unbindPage?.();
+      experience?.destroy();
+      experience = null;
+      setApi(null);
+    };
