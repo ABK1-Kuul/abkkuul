@@ -43,3 +43,47 @@ export interface FallingScene extends SceneModule {
   /** `mix` fades in the traced view (0 to 1). `speed` is relative to light. */
   setFall(mix: number, speed: number): void;
 }
+
+/** How close and how far the free camera may go around an object. */
+export interface Surroundings {
+  /** Radius of the surface that a drag holds on to, or 0 for open space. */
+  surface: number;
+  min: number;
+  max: number;
+  /** Distance to begin at. */
+  start: number;
+}
+
+/**
+ * A scene whose objects can be selected and framed. Object IDs are a project,
+ * a job (drawn as a satellite), "star", or `<project>/<index>` for a skill moon.
+ */
+export interface ExplorableScene extends SceneModule {
+  /**
+   * What the camera is looking at: an object, "missions", "system" while
+   * exploring, or null for all. `selected` is whether its panel is open.
+   */
+  setFocus(focusId: string | null, selected: boolean): void;
+  getSurroundings(focusId: string | null): Surroundings;
+  /** Moves a camera position out of any body it would be inside. */
+  keepClear(position: Vector3): void;
+  getShot(focusId: string | null, shot: CameraShot): void;
+  /** Returns the object under the pointer (normalized device coordinates). */
+  pick(pointer: Vector2, camera: PerspectiveCamera): string | null;
+  setHighlight(id: string | null): void;
+  /** Writes where an object's label belongs. Returns false to hide it. */
+  locateLabel(id: string, camera: PerspectiveCamera, out: Vector3): boolean;
+}
+
+export type View =
+  | { scene: "blackhole" }
+  /** `focus` is an object ID, "missions", or null for the whole system. */
+  | { scene: "solar"; focus: string | null; /** Its panel is open. */ selected?: boolean };
+
+export interface ExperienceEvents {
+  ready: undefined;
+  contextlost: undefined;
+  contextrestored: undefined;
+  error: Error;
+  /** While falling. Distance is in Schwarzschild radii: the horizon is at 1. */
+  fall: { distance: number };
