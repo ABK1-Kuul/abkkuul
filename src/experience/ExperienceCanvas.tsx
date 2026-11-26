@@ -112,3 +112,31 @@ export function ExperienceCanvas() {
       experience = null;
       setApi(null);
     };
+  }, []);
+
+  return (
+    <>
+      <div
+        ref={containerRef}
+        className="experience"
+        data-status={status}
+        aria-hidden="true"
+      />
+      <div ref={labelsRef} className="scene-labels" aria-hidden="true">
+        {labels.map(({ id, kind, text }) => (
+          <span key={id} data-object={id} data-kind={kind}>
+            {text}
+          </span>
+        ))}
+      </div>
+      {api ? (
+        <ExploreMode api={api} exploring={exploring} onChange={setExploring} />
+      ) : null}
+      <p className="experience-note" role="status">
+        {status === "unavailable"
+          ? "The 3D background can’t run in this browser. All content is still available below."
+          : ""}
+      </p>
+    </>
+  );
+}
