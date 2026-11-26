@@ -18,3 +18,25 @@ export class QualityMonitor {
   private seconds = 0;
   private slowSamples = 0;
 
+  /** Call when the loop starts, so time spent paused isn't counted. */
+  reset() {
+    this.frames = 0;
+    this.seconds = 0;
+    this.slowSamples = 0;
+  }
+
+  /** Returns the quality to switch to, or null to keep the current one. */
+  sample(frameSeconds: number, current: Quality): Quality | null {
+    this.frames++;
+    this.seconds += frameSeconds;
+    if (this.seconds < SAMPLE_SECONDS) return null;
+
+    const fps = this.frames / this.seconds;
+    this.frames = 0;
+    this.seconds = 0;
+    this.slowSamples = fps < MIN_FPS ? this.slowSamples + 1 : 0;
+    if (this.slowSamples < SLOW_SAMPLES) return null;
+    this.slowSamples = 0;
+    return NEXT_LOWER[current];
+  }
+}
