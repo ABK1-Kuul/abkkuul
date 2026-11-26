@@ -34,3 +34,25 @@ export const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve,
  * will be used with (`null` for the canvas). They also depend on whether the
  * geometry has normals: FullScreenQuad has none, which is the default here.
  */
+export function compileMaterials(
+  renderer: THREE.WebGLRenderer,
+  target: THREE.WebGLRenderTarget | null,
+  materials: readonly THREE.Material[],
+  withNormals = false,
+) {
+  const geometry = new THREE.PlaneGeometry(2, 2);
+  if (!withNormals) geometry.deleteAttribute("normal");
+  const scene = new THREE.Scene();
+  for (const material of materials) scene.add(new THREE.Mesh(geometry, material));
+  renderer.setRenderTarget(target);
+  renderer.compile(scene, new THREE.OrthographicCamera());
+  renderer.setRenderTarget(null);
+  geometry.dispose();
+}
+
+export const bloomMaterials = (pass: UnrealBloomPass): THREE.Material[] => [
+  pass.materialHighPassFilter,
+  ...pass.separableBlurMaterials,
+  pass.compositeMaterial,
+  pass.blendMaterial,
+];
