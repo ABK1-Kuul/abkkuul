@@ -26,3 +26,32 @@ const labels = [
   ...jobs.map(({ id, organization }) => ({ id, kind: "job", text: organization })),
 ];
 
+/** Mounts the 3D background. The page stays complete without it. */
+export function ExperienceCanvas() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState<Status>("loading");
+  const [api, setApi] = useState<ExperienceAPI | null>(null);
+  const [exploring, setExploring] = useState(false);
+  const labelsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const labelLayer = labelsRef.current;
+    if (!container || !labelLayer) return;
+
+    let cancelled = false;
+    let experience: ExperienceAPI | null = null;
+    let unbindPage: (() => void) | null = null;
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onMotionChange = () => experience?.setReducedMotion(motionQuery.matches);
+
+    const fail = (error: unknown) => {
+      if (cancelled) return;
+      console.warn("3D background unavailable:", error);
+      unbindPage?.();
+      experience?.destroy();
+      experience = null;
+      setApi(null);
+      setExploring(false);
+      setStatus("unavailable");
+    };
