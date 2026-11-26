@@ -55,3 +55,31 @@ export function ExperienceCanvas() {
       setExploring(false);
       setStatus("unavailable");
     };
+
+    const mount = async () => {
+      // Loaded on demand so Three.js never runs on the server or delays text.
+      const [{ ExperienceManager }, { BlackHoleEngineAdapter }, { SolarSystemAdapter }] =
+        await Promise.all([
+          import("./ExperienceManager"),
+          import("@/engine/blackhole/BlackHoleEngineAdapter"),
+          import("@/engine/solar-system/SolarSystemAdapter"),
+        ]);
+      if (cancelled) return;
+
+      const manager = new ExperienceManager({
+        container,
+        blackHole: new BlackHoleEngineAdapter(),
+        solarSystem: new SolarSystemAdapter(
+          projects.map(({ id, planet, skills }) => ({
+            id,
+            appearance: planet,
+            moons: skills.map((skill) => ({
+              skill,
+              material: skillFamilies[skillById(skill).family].moon,
+            })),
+          })),
+          jobs.map(({ id, projectIds }) => ({ id, projectIds })),
+        ),
+        labels: new Map(
+          Array.from(labelLayer.children, (element) => {
+            const label = element as HTMLElement;
