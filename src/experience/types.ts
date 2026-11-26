@@ -87,3 +87,48 @@ export interface ExperienceEvents {
   error: Error;
   /** While falling. Distance is in Schwarzschild radii: the horizon is at 1. */
   fall: { distance: number };
+  /** Where the explorer is: the hole, the whole system (null), or an object. */
+  place: ExplorePlace;
+  /** Zooming out is at its limit, and how close that is to leaving (0 to 1). */
+  edge: { reached: boolean; pulled: number };
+}
+
+export type ExplorePlace = { hole: true } | { hole: false; id: string | null };
+
+/** Everything React may use. Three.js objects stay behind it. */
+export interface ExperienceAPI {
+  start(): Promise<void>;
+  destroy(): void;
+  setQuality(quality: Quality): void;
+  setReducedMotion(reduced: boolean): void;
+  setView(view: View): void;
+  /** Scroll position within the current stop, from -0.5 to 0.5. */
+  setScroll(position: number): void;
+  /** Starts free exploration at the black hole, or returns to the page. */
+  setExploring(exploring: boolean): void;
+  /** Turns the free camera, in radians. */
+  look(right: number, down: number): void;
+  /** Turns the free camera so the scene stays under the pointer, in pixels. */
+  drag(right: number, down: number): void;
+  /** Stops any glide, as a hand on a globe would. */
+  grab(): void;
+  /** Lets go while moving, in pixels per second. */
+  release(right: number, down: number): void;
+  /** Multiplies the free camera's distance: below 1 moves closer. */
+  zoom(factor: number): void;
+  /** Returns to the view this place started with. */
+  recenter(): void;
+  /** Explores a planet or satellite, or the whole system for null. */
+  travel(id: string | null): void;
+  /** Pulls the explorer out of the solar system, back to the black hole. */
+  pullOut(): void;
+  /** Handles a click on an object while exploring. Returns whether it did. */
+  choose(id: string): boolean;
+  /** Returns the object under a point on the page, if any. */
+  pickAt(clientX: number, clientY: number): string | null;
+  setHighlight(id: string | null): void;
+  on<K extends keyof ExperienceEvents>(
+    type: K,
+    listener: (payload: ExperienceEvents[K]) => void,
+  ): () => void;
+}
