@@ -232,3 +232,60 @@ vec4 marchKerr(vec3 position, vec3 direction) {
   float M = 0.5 * uRs;
   float horizon = M + sqrt(max(M * M - uSpinA * uSpinA, 0.0));
 
+  vec3 p = direction;
+  float energy = kerrEnergy(position, p);
+
+  vec3 accumulated = vec3(0.0);
+  float transmittance = 1.0;
+  bool escaped = false;
+  vec3 velocity = kerrVelocity(position, p, energy);
+  float previousY = position.y;
+  vec3 previousPosition = position;
+
+  const float eps = 2e-3;
+
+  for(int i = 0; i < KERR_STEPS; i++) {
+    float r = kerrRadius(position);
+
+    if(r < horizon * 1.02) break;
+
+    if(r > uEscapeRadius) {
+      escaped = true;
+      break;
+    }
+
+    float dl = clamp(r * 0.09, 0.02, 0.5);
+
+    // dp/dl = -dH/dx by central differences
+    vec3 gradient = vec3(
+      kerrHamiltonian(position + vec3(eps, 0.0, 0.0), p, energy) - kerrHamiltonian(position - vec3(eps, 0.0, 0.0), p, energy),
+      kerrHamiltonian(position + vec3(0.0, eps, 0.0), p, energy) - kerrHamiltonian(position - vec3(0.0, eps, 0.0), p, energy),
+      kerrHamiltonian(position + vec3(0.0, 0.0, eps), p, energy) - kerrHamiltonian(position - vec3(0.0, 0.0, eps), p, energy)
+    ) / (2.0 * eps);
+
+    p -= gradient * dl;
+    velocity = kerrVelocity(position, p, energy);
+    previousPosition = position;
+    previousY = position.y;
+    position += velocity * dl;
+
+    if(previousY * position.y < 0.0) {
+      float t = previousY / (previousY - position.y);
+      vec3 crossing = mix(previousPosition, position, t);
+      float crossingRadius = length(crossing.xz);
+
+      if(crossingRadius > uInnerRadius && crossingRadius < uOuterRadius) {
+        vec4 emission = discSample(crossing, normalize(velocity));
+        accumulated += transmittance * emission.rgb * emission.a;
+        transmittance *= 1.0 - emission.a;
+        if(transmittance < 0.05) break;
+      }
+    }
+  }
+
+  if(escaped)
+    accumulated += transmittance * background(normalize(velocity));
+
+  return vec4(accumulated, 1.0);
+}
+
