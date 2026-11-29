@@ -111,3 +111,66 @@ vec4 discSample(vec3 point, vec3 photonDirection) {
   float shiftA = (rigid + shear * offsetA) * uFlowSpeed / 6.2831853;
   float shiftB = (rigid + shear * offsetB) * uFlowSpeed / 6.2831853;
 
+  float inflow = uTime * uFlowSpeed;
+  vec4 noiseA = vec4(
+    texture(uNoisesTexture, vec2((azimuth - shiftA) * 1.0, v - inflow * 0.050)).r,
+    texture(uNoisesTexture, vec2((azimuth - shiftA) * 2.0, v - inflow * 0.040)).g,
+    texture(uNoisesTexture, vec2((azimuth - shiftA) * 1.0, v - inflow * 0.030)).b,
+    texture(uNoisesTexture, vec2((azimuth - shiftA) * 2.0, v - inflow * 0.020)).a);
+  vec4 noiseB = vec4(
+    texture(uNoisesTexture, vec2((azimuth - shiftB) * 1.0, v - inflow * 0.050)).r,
+    texture(uNoisesTexture, vec2((azimuth - shiftB) * 2.0, v - inflow * 0.040)).g,
+    texture(uNoisesTexture, vec2((azimuth - shiftB) * 1.0, v - inflow * 0.030)).b,
+    texture(uNoisesTexture, vec2((azimuth - shiftB) * 2.0, v - inflow * 0.020)).a);
+  float noiseLength = length(mix(noiseA, noiseB, weightB));
+
+  float outerFalloff = remap(v, 0.4, 0.0, 1.0, 0.0);
+  float innerFalloff = remap(v, 1.0, 0.95, 0.0, 1.0);
+  float falloff = smoothstep(0.0, 1.0, min(outerFalloff, innerFalloff));
+
+  float y = v + noiseLength * 0.4 * uTurbulence;
+  y *= falloff;
+
+  vec4 color = texture(uGradientTexture, vec2(0.5, y));
+  color.a = clamp(y, 0.0, 1.0);
+
+  float beta = sqrt(uRs / (2.0 * max(radius, uRs)));
+  vec3 tangential = normalize(vec3(point.z, 0.0, -point.x));
+  vec3 towardObserver = -photonDirection;
+  float gammaFactor = 1.0 / sqrt(1.0 - beta * beta);
+  float doppler = 1.0 / (gammaFactor * (1.0 - beta * dot(tangential, towardObserver)));
+
+  float beaming = clamp(pow(doppler, 3.0), 0.0, 2.2);
+  color.rgb *= mix(1.0, beaming, uDoppler);
+  vec3 spectralShift = vec3(pow(doppler, -1.2), 1.0, pow(doppler, 1.2));
+  color.rgb *= mix(vec3(1.0), spectralShift, uDoppler * 0.7);
+
+  float gravitational = sqrt(max(0.0, 1.0 - 1.5 * uRs / max(radius, uRs)));
+  color.rgb *= mix(1.0, pow(gravitational, 1.5), uRedshift);
+  color.r *= mix(1.0, 1.0 / max(gravitational, 0.5), uRedshift * 0.4);
+
+  color.rgb *= uBrightness;
+  return color;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Kerr-Schild machinery. The formulas put spin along +z, so world (x,y,z) */
+/* maps to (x, z, y) and back.                                            */
+/* ---------------------------------------------------------------------- */
+
+float kerrHamiltonian(vec3 worldPos, vec3 worldP, float energy) {
+  vec3 q = vec3(worldPos.x, worldPos.z, worldPos.y);
+  vec3 pq = vec3(worldP.x, worldP.z, worldP.y);
+  float a = uSpinA;
+  float M = 0.5 * uRs;
+
+  float rho2 = dot(q, q);
+  float b = 0.5 * (rho2 - a * a);
+  float r2 = b + sqrt(max(b * b + a * a * q.z * q.z, 1e-8));
+  float r = sqrt(max(r2, 1e-6));
+
+  float f = 2.0 * M * r2 * r / max(r2 * r2 + a * a * q.z * q.z, 1e-8);
+  float ra2 = r2 + a * a;
+  vec3 l = vec3((r * q.x + a * q.y) / ra2, (r * q.y - a * q.x) / ra2, q.z / r);
+  float lp = dot(l, pq);
+
