@@ -289,3 +289,64 @@ vec4 marchKerr(vec3 position, vec3 direction) {
   return vec4(accumulated, 1.0);
 }
 
+vec4 marchSchwarzschild(vec3 position, vec3 velocity) {
+  vec3 angular = cross(position, velocity);
+  float h2 = dot(angular, angular);
+
+  vec3 accumulated = vec3(0.0);
+  float transmittance = 1.0;
+  bool escaped = false;
+  float previousY = position.y;
+  vec3 previousPosition = position;
+
+  for(int i = 0; i < MAX_STEPS; i++) {
+    float r = length(position);
+
+    if(r < uRs) break;
+
+    if(r > uEscapeRadius) {
+      escaped = true;
+      break;
+    }
+
+    float dl = clamp(r * 0.08, 0.025, 0.55);
+
+    vec3 acceleration = -1.5 * uRs * h2 * position / pow(r * r, 2.5);
+    velocity += acceleration * dl;
+    previousPosition = position;
+    previousY = position.y;
+    position += velocity * dl;
+
+    if(previousY * position.y < 0.0) {
+      float t = previousY / (previousY - position.y);
+      vec3 crossing = mix(previousPosition, position, t);
+      float crossingRadius = length(crossing.xz);
+
+      if(crossingRadius > uInnerRadius && crossingRadius < uOuterRadius) {
+        vec4 emission = discSample(crossing, normalize(velocity));
+        accumulated += transmittance * emission.rgb * emission.a;
+        transmittance *= 1.0 - emission.a;
+        if(transmittance < 0.05) break;
+      }
+    }
+  }
+
+  if(escaped)
+    accumulated += transmittance * background(normalize(velocity));
+
+  return vec4(accumulated, 1.0);
+}
+
+void main() {
+  vec2 ndc = vUv * 2.0 - 1.0;
+  vec3 rayCamera = normalize(vec3(ndc.x * uTanHalfFov * uAspect, ndc.y * uTanHalfFov, -1.0));
+  vec3 direction = normalize(uCameraBasis * rayCamera);
+
+  if(uSpinA > 0.002)
+    gl_FragColor = marchKerr(uCameraPosition, direction);
+  else
+    gl_FragColor = marchSchwarzschild(uCameraPosition, direction);
+}
+`;
+
+export default shader;
