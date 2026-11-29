@@ -56,3 +56,61 @@ export default class Physics
     {
         return Math.max(this.iscoRadius, this.shadowRadius * 1.05)
     }
+
+    /**
+     * Apparent shadow radius: sqrt(27)/2 rs for Schwarzschild, mildly
+     * shrinking with prograde spin (first-order approximation of the
+     * Kerr shadow's mean radius).
+     */
+    get shadowRadius()
+    {
+        return Math.sqrt(27) / 2 * this.schwarzschildRadius * (1 - 0.13 * this.params.spin)
+    }
+
+    /**
+     * Schwarzschild radius in kilometers for the current mass
+     */
+    get schwarzschildKm()
+    {
+        return 2 * G * this.params.massSolar * SOLAR_MASS / (C * C) / 1000
+    }
+
+    get shadowDiameterKm()
+    {
+        return 2 * this.shadowRadius / this.schwarzschildRadius * this.schwarzschildKm
+    }
+
+    get iscoKm()
+    {
+        return this.iscoRadius / this.schwarzschildRadius * this.schwarzschildKm
+    }
+
+    /**
+     * Peak effective temperature of a thin (Shakura-Sunyaev) disc accreting
+     * near the Eddington limit. T scales as M^(-1/4): stellar black holes
+     * burn in X-rays, supermassive ones glow in optical/UV.
+     */
+    get discTemperatureK()
+    {
+        return 6.3e7 * Math.pow(this.params.massSolar, -0.25)
+    }
+
+    /**
+     * Orbital velocity of a circular geodesic at radius r (world units),
+     * as a fraction of the speed of light: v/c = sqrt(rs / (2r))
+     */
+    orbitalBeta(r)
+    {
+        return Math.sqrt(this.schwarzschildRadius / (2 * r))
+    }
+
+    /**
+     * Gravitational time dilation factor for a static observer at radius r
+     * (world units): dτ/dt = sqrt(1 - rs/r)
+     */
+    timeDilation(r)
+    {
+        const x = 1 - this.schwarzschildRadius / r
+        return x > 0 ? Math.sqrt(x) : 0
+    }
+}
