@@ -174,3 +174,61 @@ float kerrHamiltonian(vec3 worldPos, vec3 worldP, float energy) {
   vec3 l = vec3((r * q.x + a * q.y) / ra2, (r * q.y - a * q.x) / ra2, q.z / r);
   float lp = dot(l, pq);
 
+  return 0.5 * (dot(pq, pq) - energy * energy - f * (lp + energy) * (lp + energy));
+}
+
+float kerrRadius(vec3 worldPos) {
+  vec3 q = vec3(worldPos.x, worldPos.z, worldPos.y);
+  float a = uSpinA;
+  float rho2 = dot(q, q);
+  float b = 0.5 * (rho2 - a * a);
+  return sqrt(max(b + sqrt(max(b * b + a * a * q.z * q.z, 1e-8)), 1e-6));
+}
+
+vec3 kerrVelocity(vec3 worldPos, vec3 worldP, float energy) {
+  vec3 q = vec3(worldPos.x, worldPos.z, worldPos.y);
+  vec3 pq = vec3(worldP.x, worldP.z, worldP.y);
+  float a = uSpinA;
+  float M = 0.5 * uRs;
+
+  float rho2 = dot(q, q);
+  float b = 0.5 * (rho2 - a * a);
+  float r2 = b + sqrt(max(b * b + a * a * q.z * q.z, 1e-8));
+  float r = sqrt(max(r2, 1e-6));
+  float f = 2.0 * M * r2 * r / max(r2 * r2 + a * a * q.z * q.z, 1e-8);
+  float ra2 = r2 + a * a;
+  vec3 l = vec3((r * q.x + a * q.y) / ra2, (r * q.y - a * q.x) / ra2, q.z / r);
+  float lp = dot(l, pq);
+
+  vec3 vq = pq - f * l * (lp + energy);
+  return vec3(vq.x, vq.z, vq.y);
+}
+
+/**
+ * Conserved energy E = -p_t from the null condition H = 0, a quadratic in E
+ */
+float kerrEnergy(vec3 worldPos, vec3 worldP) {
+  vec3 q = vec3(worldPos.x, worldPos.z, worldPos.y);
+  vec3 pq = vec3(worldP.x, worldP.z, worldP.y);
+  float a = uSpinA;
+  float M = 0.5 * uRs;
+
+  float rho2 = dot(q, q);
+  float b = 0.5 * (rho2 - a * a);
+  float r2 = b + sqrt(max(b * b + a * a * q.z * q.z, 1e-8));
+  float r = sqrt(max(r2, 1e-6));
+  float f = 2.0 * M * r2 * r / max(r2 * r2 + a * a * q.z * q.z, 1e-8);
+  float ra2 = r2 + a * a;
+  vec3 l = vec3((r * q.x + a * q.y) / ra2, (r * q.y - a * q.x) / ra2, q.z / r);
+  float lp = dot(l, pq);
+
+  float qa = 1.0 + f;
+  float qb = 2.0 * f * lp;
+  float qc = f * lp * lp - dot(pq, pq);
+  return (-qb + sqrt(max(qb * qb - 4.0 * qa * qc, 0.0))) / (2.0 * qa);
+}
+
+vec4 marchKerr(vec3 position, vec3 direction) {
+  float M = 0.5 * uRs;
+  float horizon = M + sqrt(max(M * M - uSpinA * uSpinA, 0.0));
+
