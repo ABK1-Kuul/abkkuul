@@ -27,3 +27,24 @@ export default class Noises
         )
         this.scene.add(this.plane)
 
+        this.renderTarget = new THREE.WebGLRenderTarget(
+            256,
+            256,
+            {
+                generateMipmaps: false,
+                // CHANGED from upstream: the host may ask for half-float when
+                // the GPU cannot filter 32-bit float textures
+                type: experience.noiseTextureType ?? THREE.FloatType,
+                wrapS: THREE.RepeatWrapping,
+                wrapT: THREE.RepeatWrapping
+            }
+        )
+
+        const renderer = this.experience.renderer
+        renderer.setRenderTarget(this.renderTarget)
+        renderer.render(this.scene, this.camera)
+        renderer.setRenderTarget(null)
+
+        this.texture = this.renderTarget.texture
+    }
+}
