@@ -37,3 +37,42 @@ export default class GeodesicView
                 uEscapeRadius: { value: 45 },
                 uGradientTexture: { value: experience.disc.gradient.texture },
                 uNoisesTexture: { value: experience.noises.texture },
+                uFlowSpeed: { value: 1 },
+                uDoppler: { value: 1 },
+                uRedshift: { value: 1 },
+                uTurbulence: { value: 1 },
+                uBrightness: { value: 1 }
+            }
+        })
+
+        this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.material)
+        this.scene.add(this.mesh)
+    }
+
+    update(time)
+    {
+        const experience = this.experience
+        const params = experience.params
+        const camera = experience.cameraRig.camera
+        const uniforms = this.material.uniforms
+
+        uniforms.uTime.value = time
+        camera.getWorldPosition(uniforms.uCameraPosition.value)
+        uniforms.uCameraBasis.value.setFromMatrix4(camera.matrixWorld)
+        uniforms.uTanHalfFov.value = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)
+        uniforms.uAspect.value = camera.aspect
+
+        uniforms.uInnerRadius.value = experience.physics.iscoRadius
+
+        // Kerr parameter in length units: a = spin * M, capped just under
+        // extremal so the horizon square root stays real
+        uniforms.uSpinA.value = Math.min(params.spin, 0.998) * experience.physics.schwarzschildRadius / 2
+        uniforms.uEscapeRadius.value = Math.max(45, uniforms.uCameraPosition.value.length() + 10)
+
+        uniforms.uFlowSpeed.value = params.discSpeed
+        uniforms.uDoppler.value = params.doppler
+        uniforms.uRedshift.value = params.redshift
+        uniforms.uTurbulence.value = params.turbulence
+        uniforms.uBrightness.value = params.brightness * (1 + (experience.tidal?.flare ?? 0) * 1.2)
+    }
+}
