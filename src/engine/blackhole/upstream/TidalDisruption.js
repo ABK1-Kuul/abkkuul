@@ -212,3 +212,75 @@ export default class TidalDisruption
             }
         }
     }
+
+    integrateStar(h, time)
+    {
+        const r = this.starPosition.length()
+        const pull = -this.GM / (r * r * r)
+        this.starVelocity.addScaledVector(this.starPosition, pull * h)
+        this.starPosition.addScaledVector(this.starVelocity, h)
+
+        if(this.starPosition.length() < this.tidalRadius)
+            this.disrupt(time)
+    }
+
+    integrateDebris(h)
+    {
+        const positions = this.positions
+        const velocities = this.velocities
+        let aliveCount = 0
+
+        for(let i = 0; i < this.count; i++)
+        {
+            if(!this.alive[i]) continue
+
+            const i3 = i * 3
+            const px = positions[i3], py = positions[i3 + 1], pz = positions[i3 + 2]
+            const r = Math.sqrt(px * px + py * py + pz * pz)
+
+            if(r < this.absorbRadius)
+            {
+                // Swallowed: stoke the flare
+                this.alive[i] = 0
+                positions[i3 + 1] = 99999
+                this.flare = Math.min(1.5, this.flare + 0.0035)
+                continue
+            }
+            if(r > this.escapeRadius)
+            {
+                this.alive[i] = 0
+                positions[i3 + 1] = 99999
+                continue
+            }
+
+            aliveCount++
+
+            // Gravity
+            const pull = -this.GM / (r * r * r)
+            let ax = px * pull
+            let ay = py * pull
+            let az = pz * pull
+
+            // Inside the disc region, dissipation settles debris into the
+            // plane and nudges it toward the local circular orbit
+            if(r < 7)
+            {
+                ay += -py * 0.5 - velocities[i3 + 1] * 0.7
+
+                const circularSpeed = Math.sqrt(this.GM / r)
+                const tx = pz / r, tz = -px / r
+                ax += (tx * circularSpeed - velocities[i3]) * 0.12
+                az += (tz * circularSpeed - velocities[i3 + 2]) * 0.12
+            }
+
+            velocities[i3 + 0] += ax * h
+            velocities[i3 + 1] += ay * h
+            velocities[i3 + 2] += az * h
+            positions[i3 + 0] += velocities[i3 + 0] * h
+            positions[i3 + 1] += velocities[i3 + 1] * h
+            positions[i3 + 2] += velocities[i3 + 2] * h
+        }
+
+        this.aliveCount = aliveCount
+    }
+}
