@@ -142,3 +142,73 @@ export default class TidalDisruption
         this.material.uniforms.uBirth.value = time
         this.points.visible = true
 
+        const velocityDirection = this.starVelocity.clone().normalize()
+
+        for(let i = 0; i < this.count; i++)
+        {
+            const i3 = i * 3
+            this.alive[i] = 1
+
+            // Elongated cloud along the orbit
+            const along = (Math.random() + Math.random() + Math.random()) / 3 - 0.5
+            this.positions[i3 + 0] = this.starPosition.x + velocityDirection.x * along * 0.9 + (Math.random() - 0.5) * 0.12
+            this.positions[i3 + 1] = this.starPosition.y + velocityDirection.y * along * 0.9 + (Math.random() - 0.5) * 0.12
+            this.positions[i3 + 2] = this.starPosition.z + velocityDirection.z * along * 0.9 + (Math.random() - 0.5) * 0.12
+
+            // Tidal energy spread: leading debris is unbound, trailing
+            // debris falls back
+            const energySpread = 1 + along * 0.55 + (Math.random() - 0.5) * 0.08
+            this.velocities[i3 + 0] = this.starVelocity.x * energySpread + (Math.random() - 0.5) * 0.05
+            this.velocities[i3 + 1] = this.starVelocity.y * energySpread + (Math.random() - 0.5) * 0.05
+            this.velocities[i3 + 2] = this.starVelocity.z * energySpread + (Math.random() - 0.5) * 0.05
+        }
+
+        this.geometry.attributes.position.needsUpdate = true
+    }
+
+    update(delta, time)
+    {
+        this.flare *= Math.exp(-delta / 9)
+        this.material.uniforms.uTime.value = time
+
+        if(!this.active) return
+
+        // Substepped integration: real elapsed simulation time in stable
+        // slices, so the event runs at the same pace on any frame rate and
+        // honors the time-scale slider
+        let remaining = Math.min(delta * this.experience.params.timeScale, 0.4)
+        while(remaining > 1e-6 && this.active)
+        {
+            const h = Math.min(0.03, remaining)
+            remaining -= h
+
+            if(this.starAlive) this.integrateStar(h, time)
+            else this.integrateDebris(h)
+        }
+
+        if(this.starAlive)
+        {
+            this.star.position.copy(this.starPosition)
+
+            // Tidal stretching along the velocity as the star nears doom
+            const stretch = Math.min(6, Math.pow(this.tidalRadius / this.starPosition.length(), 3))
+            if(stretch > 1)
+            {
+                _stretchDirection.copy(this.starVelocity).normalize()
+                this.star.quaternion.setFromUnitVectors(_xAxis, _stretchDirection)
+                this.star.scale.set(stretch, 1 / Math.sqrt(stretch), 1 / Math.sqrt(stretch))
+            }
+        }
+        else
+        {
+            this.geometry.attributes.position.needsUpdate = true
+
+            // The stream fades out in the shader after ~40s; wind the event
+            // down once everything is swallowed, escaped or faded
+            if(this.aliveCount === 0 || time - this.birthTime > 45)
+            {
+                this.active = false
+                this.points.visible = false
+            }
+        }
+    }
