@@ -38,3 +38,38 @@ export default class BlackHole
         this.shadow.scale.setScalar(physics.shadowRadius)
         this.experience.scene.add(this.shadow)
 
+        // Photon ring: camera-facing billboard, additive glow
+        this.ring = new THREE.Mesh(
+            new THREE.PlaneGeometry(6, 6),
+            new THREE.ShaderMaterial({
+                transparent: true,
+                depthWrite: false,
+                depthTest: false,
+                blending: THREE.AdditiveBlending,
+                vertexShader: photonRingVertex,
+                fragmentShader: photonRingFragment,
+                uniforms: {
+                    uRadius: { value: physics.shadowRadius },
+                    uPlaneSize: { value: 6 },
+                    uIntensity: { value: 1 },
+                    uTime: { value: 0 },
+                    uNoisesTexture: { value: experience.noises.texture }
+                }
+            })
+        )
+        this.ring.renderOrder = 10
+        this.experience.scene.add(this.ring)
+    }
+
+    update(camera, time)
+    {
+        const physics = this.experience.physics
+
+        this.shadow.scale.setScalar(physics.shadowRadius)
+        this.shadow.material.uniforms.uTime.value = time
+
+        this.ring.material.uniforms.uRadius.value = physics.shadowRadius
+        this.ring.material.uniforms.uTime.value = time
+        this.ring.lookAt(camera.position)
+    }
+}
