@@ -47,3 +47,52 @@ export default class Disc
                 uFlowSpeed: { value: experience.params.discSpeed },
                 uDoppler: { value: experience.params.doppler },
                 uRedshift: { value: experience.params.redshift },
+                uTurbulence: { value: experience.params.turbulence },
+                uBrightness: { value: experience.params.brightness },
+                uHotSpot: { value: 0 },
+                uHotSpotPhase: { value: 0 },
+                uHotSpotRadius: { value: physics.discInnerRadius * 1.15 }
+            }
+        })
+
+        this.mesh = new THREE.Mesh(this.buildGeometry(), this.material)
+        this.experience.scene.add(this.mesh)
+    }
+
+    buildGeometry()
+    {
+        return new THREE.CylinderGeometry(this.experience.physics.discInnerRadius, this.outerRadius, 0, 64, 10, true)
+    }
+
+    /**
+     * Coalesce rebuild requests (a slider drag fires dozens per second)
+     * into at most one geometry reallocation per frame
+     */
+    requestRebuild()
+    {
+        this.rebuildQueued = true
+    }
+
+    /**
+     * Called when the spin slider moves the ISCO
+     */
+    rebuild()
+    {
+        this.rebuildQueued = false
+        this.mesh.geometry.dispose()
+        this.mesh.geometry = this.buildGeometry()
+        this.material.uniforms.uInnerRadius.value = this.experience.physics.discInnerRadius
+    }
+
+    setGradient(paletteName)
+    {
+        const stops = Disc.PALETTES[paletteName] ?? Disc.PALETTES.quasar
+
+        if(!this.gradient)
+        {
+            this.gradient = {}
+            this.gradient.canvas = document.createElement('canvas')
+            this.gradient.canvas.width = 1
+            this.gradient.canvas.height = 128
+            this.gradient.context = this.gradient.canvas.getContext('2d')
+        }
