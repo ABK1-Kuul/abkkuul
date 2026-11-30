@@ -32,3 +32,30 @@ export default class Distortion
         )
         this.scene.add(this.hole)
 
+        // Extra deflection in the disc plane
+        this.disc = new THREE.Mesh(
+            new THREE.PlaneGeometry(12, 12),
+            new THREE.ShaderMaterial({
+                transparent: true,
+                side: THREE.DoubleSide,
+                vertexShader: distortionDiscVertex,
+                fragmentShader: distortionDiscFragment,
+                uniforms: {
+                    uFade: { value: 1 }
+                }
+            })
+        )
+        this.disc.rotation.x = -Math.PI * 0.5
+        this.scene.add(this.disc)
+    }
+
+    update(camera)
+    {
+        this.hole.lookAt(camera.position)
+
+        // The in-plane field projects to a hard-edged sliver when the camera
+        // grazes the disc plane - fade it out at shallow elevations
+        const elevation = Math.abs(_cameraDirection.copy(camera.position).normalize().y)
+        this.disc.material.uniforms.uFade.value = THREE.MathUtils.smoothstep(elevation, 0.06, 0.22)
+    }
+}
