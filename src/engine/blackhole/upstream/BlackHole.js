@@ -1,0 +1,40 @@
+// From https://github.com/ibra-kdbra/black-hole (MIT), commit e32213d. See THIRD_PARTY_NOTICES.md.
+import * as THREE from 'three'
+import shadowVertex from './shaders/shadow/vertex'
+import shadowFragment from './shaders/shadow/fragment'
+import photonRingVertex from './shaders/photonRing/vertex'
+import photonRingFragment from './shaders/photonRing/fragment'
+
+/**
+ * The hole itself: an event-horizon shadow of the correct apparent size
+ * (sqrt(27)/2 rs, the gravitationally lensed silhouette) and the bright
+ * photon ring hugging it - light that orbited the hole before escaping.
+ * The shadow's core is void-black but its silhouette simmers with
+ * turbulent lensed light, and the ring's brightness crawls with the flow,
+ * so the hole reads as alive rather than a matte ball.
+ */
+export default class BlackHole
+{
+    constructor(experience)
+    {
+        this.experience = experience
+        const physics = experience.physics
+
+        // Shadow: opaque and depth-written so it occludes stars and the far
+        // side of the disc. Unit radius, scaled each frame so spin can
+        // shrink it.
+        this.shadow = new THREE.Mesh(
+            new THREE.SphereGeometry(1, 48, 48),
+            new THREE.ShaderMaterial({
+                vertexShader: shadowVertex,
+                fragmentShader: shadowFragment,
+                uniforms: {
+                    uTime: { value: 0 },
+                    uNoisesTexture: { value: experience.noises.texture },
+                    uGradientTexture: { value: experience.disc.gradient.texture }
+                }
+            })
+        )
+        this.shadow.scale.setScalar(physics.shadowRadius)
+        this.experience.scene.add(this.shadow)
+
