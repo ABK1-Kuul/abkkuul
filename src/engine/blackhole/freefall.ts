@@ -35,3 +35,20 @@ export const traceDirection = (radius: number, outward: number) => ({
 /** A visitor who holds their distance is not falling yet, so ease into it. */
 const LET_GO_FROM = 13.2;
 
+/** The speed shown to the visitor: none far away, the true one near the hole. */
+export function shownSpeed(radius: number) {
+  const t = Math.min(Math.max((LET_GO_FROM - radius) / (LET_GO_FROM - LAST_STABLE_ORBIT), 0), 1);
+  return infallSpeed(radius) * t * t * (3 - 2 * t);
+}
+
+/** Light passing closer to the hole than this is captured. */
+const CAPTURE = Math.sqrt(27) / 2;
+
+/** Half the angle the shadow covers, in radians, at a distance and fall speed. */
+export function shadowAngle(radius: number, speed: number) {
+  const drift = Math.atan2(CAPTURE * speed, radius);
+  const edge = Math.asin(Math.min(1, CAPTURE / Math.hypot(radius, CAPTURE * speed)));
+  // Inside the orbit of light, the edge is made of rays that head outward.
+  return radius > 1.5 ? edge - drift : Math.PI - edge - drift;
+}
+
