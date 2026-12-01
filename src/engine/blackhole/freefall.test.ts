@@ -71,3 +71,27 @@ test("the shadow matches the exact results", () => {
   // At the horizon a falling observer sees it span 2 * 42 degrees, not the sky.
   const horizon = 180 - (2 * Math.atan(Math.sqrt(27) / 2) * 180) / Math.PI;
   close(horizon, 42.1, 0.05);
+  close(tracedShadow(1), horizon, 0.5, "horizon");
+  // Near the center it covers half the sky, like landing on a flat plane.
+  assert.ok(tracedShadow(0.01) > 75 && tracedShadow(0.01) <= 90);
+});
+
+test("the formula for the shadow matches traced rays", () => {
+  for (const radius of [20, 6, 3, 1.6, 1.4, 1, 0.5]) {
+    const formula = (shadowAngle(radius, infallSpeed(radius)) * 180) / Math.PI;
+    // Tracing in steps is up to 0.8 degrees off inside; finer steps approach the formula.
+    close(formula, tracedShadow(radius), 1, `at ${radius}`);
+  }
+});
+
+test("the shadow always grows on screen while moving closer", () => {
+  for (const fit of [0.45, 0.75, 1]) {
+    let before = 0;
+    for (let radius = 45; radius > 0.1; radius *= 0.995) {
+      const angle = shadowAngle(radius, shownSpeed(radius));
+      const size = Math.tan(angle) / Math.tan(fallLens(radius, fit, (35 * Math.PI) / 180) / 2);
+      assert.ok(size > before, `at ${radius.toFixed(2)} on a screen of ${fit}`);
+      before = size;
+    }
+  }
+});
