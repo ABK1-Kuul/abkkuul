@@ -22,3 +22,30 @@ vec3 thermal(float kelvin) {
   return (exp(k / 6500.0) - 1.0) / (exp(min(k / max(kelvin, 400.0), 60.0)) - 1.0);
 }
 
+vec4 discSample(vec3 point, vec3 photonDirection) {`,
+  ],
+  [
+    "  color.rgb *= uBrightness;",
+    `  color.rgb *= uBrightness;
+
+  if(uThermal > 0.5) {
+    // Exact shift from gas on a circular orbit to the falling observer.
+    float turning = sqrt(0.5 * uRs / r3);
+    float shift = sqrt(max(1.0 - 1.5 * uRs / radius, 0.0)) / max(rayEnergy + turning * raySpin, 0.02);
+    // A thin disc cools outward as r^(-3/4). The scale is chosen for the eye.
+    float kelvin = 4700.0 * pow(uInnerRadius / radius, 0.75) * (0.5 + 0.5 * noiseLength);
+    // The exposure adapts to the growing light, as eyes do.
+    float exposure = mix(3.0, 22.0, smoothstep(2.5, 13.0, length(uCameraPosition) / uRs));
+    vec3 light = thermal(kelvin * shift) * exposure;
+    light *= 0.66 / (1.0 + max(light.r, max(light.g, light.b)));
+    color.rgb = pow(light, vec3(1.0 / 2.2));
+  }`,
+  ],
+  [
+    "vec4 marchSchwarzschild(vec3 position, vec3 velocity) {",
+    `vec4 marchSchwarzschild(vec3 position, vec3 velocity) {
+  vec3 up = normalize(position);
+  float energy = 1.0 + uInfall * dot(velocity, up);
+  // No light reaches the observer from here: it would come out of the hole.
+  if (energy <= 0.0) return vec4(0.0, 0.0, 0.0, 1.0);
+  velocity += uInfall * up;
