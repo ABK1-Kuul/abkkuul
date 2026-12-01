@@ -49,3 +49,29 @@ vec4 discSample(vec3 point, vec3 photonDirection) {`,
   // No light reaches the observer from here: it would come out of the hole.
   if (energy <= 0.0) return vec4(0.0, 0.0, 0.0, 1.0);
   velocity += uInfall * up;
+  rayEnergy = energy;
+  raySpin = cross(position, velocity).y;`,
+  ],
+  // From inside the horizon, light from outside can still be traced back out.
+  [
+    `    if(r < uRs) break;
+
+    if(r > uEscapeRadius) {
+      escaped = true;
+      break;
+    }
+
+    float dl = clamp(r * 0.08, 0.025, 0.55);`,
+    `    if(r < uRs && dot(position, velocity) < 0.0) break;
+
+    if(r > uEscapeRadius) {
+      escaped = true;
+      break;
+    }
+
+    float dl = r < 8.0 ? clamp(r * 0.08, 0.0005, 0.55) : r * 0.08;`,
+  ],
+  // Falling shifts starlight too.
+  [
+    `    accumulated += transmittance * background(normalize(velocity));
+
