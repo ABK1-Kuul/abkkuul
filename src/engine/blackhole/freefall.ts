@@ -52,3 +52,24 @@ export function shadowAngle(radius: number, speed: number) {
   return radius > 1.5 ? edge - drift : Math.PI - edge - drift;
 }
 
+const WIDEST = (140 * Math.PI) / 180;
+/** Size of the shadow where the lens begins to widen, and at the horizon. */
+const WIDENS_AT = 0.6;
+const AT_HORIZON = 1.4;
+
+/**
+ * The lens for the fall, as a vertical angle in radians. It widens to keep the
+ * surroundings in view, but slowly enough that the shadow always grows on
+ * screen. Widening any faster looks like moving away.
+ *
+ * `fit` is half the narrower side of the screen, relative to half its height.
+ */
+export function fallLens(radius: number, fit: number, lens: number) {
+  const ordinary = Math.tan(lens / 2);
+  const begin = CAPTURE / Math.sin(Math.atan(WIDENS_AT * fit * ordinary));
+  if (radius >= begin) return lens;
+  const progress = Math.log(begin / radius) / Math.log(begin);
+  const size = fit * (WIDENS_AT + (AT_HORIZON - WIDENS_AT) * progress);
+  const angle = Math.min(shadowAngle(radius, shownSpeed(radius)), Math.PI / 2 - 1e-3);
+  return Math.min(2 * Math.atan(Math.tan(angle) / size), WIDEST);
+}
