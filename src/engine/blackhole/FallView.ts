@@ -75,3 +75,27 @@ vec4 discSample(vec3 point, vec3 photonDirection) {`,
   [
     `    accumulated += transmittance * background(normalize(velocity));
 
+  return vec4(accumulated, 1.0);
+}
+
+void main() {`,
+    `{
+    float shift = clamp(1.0 / energy, 0.4, 2.5);
+    vec3 sky = background(normalize(velocity));
+    accumulated += transmittance * sky * pow(vec3(shift), vec3(0.6, 1.2, 1.8));
+  }
+
+  return vec4(min(accumulated, 1.0), 1.0);
+}
+
+void main() {`,
+  ],
+];
+
+/** The ray tracer is heavy, so it draws at most this many pixels. */
+const MAX_PIXELS = { high: 320_000, medium: 210_000, low: 120_000 };
+
+/**
+ * The view while falling in, computed by tracing light through curved space.
+ * It is drawn small and laid over the ordinary scene.
+ */
