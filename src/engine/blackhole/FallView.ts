@@ -126,3 +126,29 @@ export class FallView {
         vertexShader:
           "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
         fragmentShader: `uniform sampler2D tView; uniform float uMix; varying vec2 vUv;
+          void main() {
+            gl_FragColor = vec4(texture2D(tView, vUv).rgb, uMix);
+          }`,
+        uniforms: { tView: { value: this.target.texture }, uMix: { value: 0 } },
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+      }),
+    );
+    this.overlay.frustumCulled = false;
+    this.overlay.renderOrder = 1;
+    this.overlay.visible = false;
+  }
+
+  /** Speed of the fall, where 1 is light speed. */
+  set speed(value: number) {
+    this.uniforms.uInfall.value = value;
+  }
+
+  private get uniforms() {
+    return this.tracer.material.uniforms as Record<string, THREE.IUniform>;
+  }
+
+  compile(renderer: THREE.WebGLRenderer) {
+    compileMaterials(renderer, this.target, [this.tracer.material], true);
+  }
