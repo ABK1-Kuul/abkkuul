@@ -99,3 +99,30 @@ const MAX_PIXELS = { high: 320_000, medium: 210_000, low: 120_000 };
  * The view while falling in, computed by tracing light through curved space.
  * It is drawn small and laid over the ordinary scene.
  */
+export class FallView {
+  /** Set once its shader is ready. */
+  ready = false;
+  /** 0 hides it, 1 covers the ordinary scene. */
+  mix = 0;
+  readonly overlay: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+  private readonly target = new THREE.WebGLRenderTarget(1, 1, {
+    type: THREE.HalfFloatType,
+    depthBuffer: false,
+  });
+
+  constructor(private readonly tracer: GeodesicView) {
+    const { material } = tracer;
+    for (const [find, replace] of PATCHES) {
+      if (!material.fragmentShader.includes(find)) {
+        throw new Error(`The black hole's ray tracer has changed: ${find.slice(0, 60)}`);
+      }
+      material.fragmentShader = material.fragmentShader.replace(find, replace);
+    }
+    Object.assign(material.uniforms, { uInfall: { value: 0 }, uThermal: { value: 0 } });
+
+    this.overlay = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShaderMaterial({
+        vertexShader:
+          "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+        fragmentShader: `uniform sampler2D tView; uniform float uMix; varying vec2 vUv;
