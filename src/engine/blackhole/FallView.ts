@@ -152,3 +152,28 @@ export class FallView {
   compile(renderer: THREE.WebGLRenderer) {
     compileMaterials(renderer, this.target, [this.tracer.material], true);
   }
+
+  setSize(width: number, height: number, quality: keyof typeof MAX_PIXELS) {
+    const scale = Math.min(1, Math.sqrt(MAX_PIXELS[quality] / (width * height)));
+    this.target.setSize(
+      Math.max(1, Math.round(width * scale)),
+      Math.max(1, Math.round(height * scale)),
+    );
+  }
+
+  render(renderer: THREE.WebGLRenderer, time: number) {
+    this.overlay.visible = this.ready && this.mix > 0;
+    if (!this.overlay.visible) return;
+    this.overlay.material.uniforms.uMix.value = this.mix;
+    this.tracer.update(time);
+    this.uniforms.uThermal.value = 1;
+    renderer.setRenderTarget(this.target);
+    renderer.render(this.tracer.scene, this.tracer.camera);
+    this.uniforms.uThermal.value = 0;
+    renderer.setRenderTarget(null);
+  }
+
+  dispose() {
+    this.target.dispose();
+  }
+}
