@@ -48,3 +48,26 @@ test("the fall reaches light speed at the horizon", () => {
   close(infallSpeed(4), 0.5, 1e-12);
 });
 
+test("falling from the horizon to the center takes 2/3 of a light crossing", () => {
+  assert.equal(fallFor(1, 0.67), 0);
+  assert.ok(fallFor(1, 0.66) > 0);
+  // Speed is distance over time, also in between.
+  close((fallFor(3, 0) - fallFor(3, 1e-5)) / 1e-5, infallSpeed(3), 1e-4);
+});
+
+test("light keeps the energy that the exact metric gives it", () => {
+  for (const radius of [0.3, 0.9, 1.5, 4]) {
+    for (const outward of [-0.9, -0.2, 0.4, 1]) {
+      const { radial, across, energy } = traceDirection(radius, outward);
+      close(radial ** 2 + across ** 2 * (1 - 1 / radius), energy ** 2, 1e-9);
+    }
+  }
+});
+
+test("the shadow matches the exact results", () => {
+  // Far away: the critical impact parameter, sqrt(27)/2, over the distance.
+  const far = (Math.asin(Math.sqrt(27) / 2 / 100) * 180) / Math.PI;
+  close(tracedShadow(100) / far, 1 / (1 + infallSpeed(100)), 0.02, "far");
+  // At the horizon a falling observer sees it span 2 * 42 degrees, not the sky.
+  const horizon = 180 - (2 * Math.atan(Math.sqrt(27) / 2) * 180) / Math.PI;
+  close(horizon, 42.1, 0.05);
