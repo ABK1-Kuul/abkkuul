@@ -154,3 +154,25 @@ export class BlackHoleEngineAdapter implements FallingScene {
       this.center.x * 0.5 + 0.5,
       this.center.y * 0.5 + 0.5,
     );
+    // Up close the disc fills the view, so its glow and the grain must ease off.
+    const near = engine.fall.ready ? engine.fall.mix : 0;
+    engine.bloomPass.strength =
+      (params.bloomStrength + tidal.flare * 0.25) * THREE.MathUtils.lerp(1, 0.2, near);
+    engine.film.uniforms.uGrain.value = params.grain * THREE.MathUtils.lerp(1, 0.35, near);
+    engine.film.uniforms.uTime.value = this.time;
+  }
+
+  render(target: THREE.WebGLRenderTarget | null, camera: THREE.PerspectiveCamera) {
+    const { engine } = this;
+    if (!engine) return;
+    const { host, composer, renderPass, fall } = engine;
+    const { renderer } = host;
+
+    if (host.params.geodesic) {
+      engine.geodesic.update(this.time);
+      renderPass.scene = engine.geodesic.scene;
+      renderPass.camera = engine.geodesic.camera;
+    } else {
+      renderPass.scene = engine.compositionScene;
+      renderPass.camera = engine.compositionCamera;
+
