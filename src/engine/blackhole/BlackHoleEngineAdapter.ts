@@ -232,3 +232,27 @@ export class BlackHoleEngineAdapter implements FallingScene {
     this.engine.fall.mix = mix;
     this.engine.fall.speed = speed;
   }
+
+  /** Ray-traced view. Very heavy: use for short moments on strong GPUs. */
+  setGeodesic(enabled: boolean) {
+    if (this.engine) this.engine.host.params.geodesic = enabled;
+  }
+
+  /** Sends in a star that is torn apart and makes the disc flare. */
+  triggerTidalDisruption() {
+    this.engine?.host.tidal.trigger();
+  }
+
+  dispose() {
+    const { engine } = this;
+    if (!engine) return;
+    this.engine = null;
+
+    const { host } = engine;
+    const scenes = [
+      host.scene,
+      engine.distortion.scene,
+      engine.geodesic.scene,
+      engine.compositionScene,
+      host.noises.scene,
+    ];
