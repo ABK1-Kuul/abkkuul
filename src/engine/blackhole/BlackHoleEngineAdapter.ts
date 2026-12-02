@@ -333,3 +333,25 @@ function createEngine(renderer: THREE.WebGLRenderer): Engine {
     uniforms: {
       uDefaultTexture: { value: colorTarget.texture },
       uDistortionTexture: { value: distortionTarget.texture },
+      uConvergencePosition: { value: new THREE.Vector2(0.5, 0.5) },
+      uLensing: { value: params.lensing },
+      uAberration: { value: params.aberration },
+    },
+  });
+  const compositionScene = new THREE.Scene();
+  compositionScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), composition), fall.overlay);
+  const compositionCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
+  compositionCamera.position.z = 5;
+
+  const composer = new EffectComposer(renderer);
+  composer.renderToScreen = false;
+  const renderPass = new RenderPass(compositionScene, compositionCamera);
+  const bloomPass = new UnrealBloomPass(
+    new THREE.Vector2(1, 1),
+    params.bloomStrength,
+    params.bloomRadius,
+    params.bloomThreshold,
+  );
+  composer.addPass(renderPass);
+  composer.addPass(bloomPass);
+
