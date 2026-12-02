@@ -176,3 +176,31 @@ export class BlackHoleEngineAdapter implements FallingScene {
       renderPass.scene = engine.compositionScene;
       renderPass.camera = engine.compositionCamera;
 
+      fall.render(renderer, this.time);
+      const covered = fall.overlay.visible && fall.mix === 1;
+      if (!covered) {
+        renderer.setRenderTarget(engine.colorTarget);
+        renderer.setClearColor(SPACE_COLOR, 1);
+        renderer.render(host.scene, camera);
+
+        renderer.setRenderTarget(engine.distortionTarget);
+        renderer.setClearColor(NO_DEFLECTION, 1);
+        renderer.render(engine.distortion.scene, camera);
+      }
+    }
+
+    composer.render();
+
+    engine.film.uniforms.tDiffuse.value = composer.readBuffer.texture;
+    renderer.setRenderTarget(target);
+    engine.filmQuad.render(renderer);
+    renderer.setRenderTarget(null);
+  }
+
+  setSize(width: number, height: number, pixelRatio: number) {
+    this.width = width;
+    this.height = height;
+    this.pixelRatio = pixelRatio;
+    this.applySize();
+  }
+
