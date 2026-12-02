@@ -48,3 +48,30 @@ const DEFAULT_PARAMS = {
   timeScale: 1,
 };
 
+/**
+ * Upstream colors are display values, authored with color management off. We
+ * keep it on, so undo the conversion Three.js applies to them.
+ */
+const displayColor = (hex: string) => new THREE.Color(hex).convertLinearToSRGB();
+
+const SPACE_COLOR = displayColor("#130e16");
+const NO_DEFLECTION = new THREE.Color(0, 0, 0);
+
+/** The `experience` object that upstream modules read from. */
+interface UpstreamHost {
+  params: typeof DEFAULT_PARAMS;
+  physics: Physics;
+  scene: THREE.Scene;
+  renderer: THREE.WebGLRenderer;
+  noiseTextureType: THREE.TextureDataType;
+  cameraRig: { camera: THREE.PerspectiveCamera };
+  noises: Noises;
+  disc: Disc;
+  tidal: TidalDisruption;
+}
+
+/** Everything created on the GPU, built once by `init`. */
+interface Engine {
+  host: UpstreamHost;
+  stars: Stars;
+  nebula: Nebula;
