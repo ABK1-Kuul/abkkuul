@@ -282,3 +282,31 @@ export class BlackHoleEngineAdapter implements FallingScene {
     const width = Math.max(1, Math.floor(this.width * this.pixelRatio));
     const height = Math.max(1, Math.floor(this.height * this.pixelRatio));
 
+    colorTarget.setSize(width, height);
+    distortionTarget.setSize(width, height);
+    fall.setSize(width, height, this.quality);
+    composer.setPixelRatio(this.pixelRatio);
+    composer.setSize(this.width, this.height);
+    // Bloom is blurry by nature, so low quality can compute it at half size.
+    if (this.quality === "low") bloomPass.setSize(width / 2, height / 2);
+  }
+}
+
+function createEngine(renderer: THREE.WebGLRenderer): Engine {
+  const params = { ...DEFAULT_PARAMS };
+  // Many mobile GPUs can't render to or smoothly sample 32-bit float textures.
+  const canUseFloat =
+    renderer.extensions.has("EXT_color_buffer_float") &&
+    renderer.extensions.has("OES_texture_float_linear");
+
+  // Upstream modules read each other through the host, so they are attached in
+  // the same order as upstream creates them.
+  const host = {
+    params,
+    physics: new Physics(params),
+    scene: new THREE.Scene(),
+    renderer,
+    noiseTextureType: canUseFloat ? THREE.FloatType : THREE.HalfFloatType,
+    cameraRig: { camera: new THREE.PerspectiveCamera() },
+  } as UpstreamHost;
+
