@@ -75,3 +75,28 @@ interface Engine {
   host: UpstreamHost;
   stars: Stars;
   nebula: Nebula;
+  blackHole: BlackHole;
+  jets: Jets;
+  distortion: Distortion;
+  geodesic: GeodesicView;
+  fall: FallView;
+  colorTarget: THREE.WebGLRenderTarget;
+  distortionTarget: THREE.WebGLRenderTarget;
+  composition: THREE.ShaderMaterial;
+  compositionScene: THREE.Scene;
+  compositionCamera: THREE.OrthographicCamera;
+  composer: EffectComposer;
+  renderPass: RenderPass;
+  bloomPass: UnrealBloomPass;
+  film: THREE.ShaderMaterial;
+  filmQuad: FullScreenQuad;
+}
+
+/**
+ * Runs the upstream black-hole scene on the shared renderer. It replaces the
+ * upstream `Experience.js`; its camera rig, UI, inspector, and audio are not
+ * included. Output is display-ready: do not color-convert it again.
+ *
+ * The hole sits at the origin, and the camera must be a direct child of the
+ * world (upstream reads its local position).
+ */
