@@ -204,3 +204,31 @@ export class BlackHoleEngineAdapter implements FallingScene {
     this.applySize();
   }
 
+  setQuality(quality: Quality) {
+    this.quality = quality;
+    this.applySize();
+  }
+
+  restoreContext() {
+    if (!this.engine) return;
+    const { noises, renderer } = this.engine.host;
+    // The noise is baked once into a render target, which the loss wiped.
+    renderer.setRenderTarget(noises.renderTarget);
+    renderer.render(noises.scene, noises.camera);
+    renderer.setRenderTarget(null);
+    warmUp(this.engine);
+  }
+
+  async prepareFall(renderer: THREE.WebGLRenderer, signal: AbortSignal) {
+    if (!this.engine) return;
+    const { fall } = this.engine;
+    fall.compile(renderer);
+    await waitForPrograms(renderer, signal);
+    if (!signal.aborted) fall.ready = true;
+  }
+
+  setFall(mix: number, speed: number) {
+    if (!this.engine) return;
+    this.engine.fall.mix = mix;
+    this.engine.fall.speed = speed;
+  }
