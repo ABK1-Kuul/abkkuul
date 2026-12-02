@@ -125,3 +125,32 @@ export class BlackHoleEngineAdapter implements FallingScene {
       this.engine = engine;
       warmUp(engine);
     }
+    noises.dispose();
+    target.dispose();
+    await waitForPrograms(renderer, signal);
+  }
+
+  update({ step, camera }: FrameContext) {
+    const { engine } = this;
+    if (!engine) return;
+    const { host } = engine;
+    const { params, tidal } = host;
+
+    this.time += step * params.timeScale;
+    host.cameraRig.camera = camera;
+
+    engine.stars.update(this.time);
+    engine.nebula.update(this.time);
+    tidal.update(step, this.time);
+    host.disc.update(this.time);
+    engine.blackHole.update(camera, this.time);
+    engine.jets.update(this.time);
+    engine.distortion.update(camera);
+
+    // Lensing bends the image toward the hole's position on screen.
+    camera.updateMatrixWorld();
+    this.center.set(0, 0, 0).project(camera);
+    engine.composition.uniforms.uConvergencePosition.value.set(
+      this.center.x * 0.5 + 0.5,
+      this.center.y * 0.5 + 0.5,
+    );
