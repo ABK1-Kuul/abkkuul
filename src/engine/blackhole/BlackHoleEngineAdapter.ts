@@ -355,3 +355,36 @@ function createEngine(renderer: THREE.WebGLRenderer): Engine {
   composer.addPass(renderPass);
   composer.addPass(bloomPass);
 
+  const film = new THREE.ShaderMaterial({
+    vertexShader: filmVertex,
+    fragmentShader: filmFragment,
+    uniforms: {
+      tDiffuse: { value: null },
+      uTime: { value: 0 },
+      uGrain: { value: params.grain },
+      uVignette: { value: params.vignette },
+    },
+    depthTest: false,
+    depthWrite: false,
+  });
+
+  return {
+    host,
+    stars,
+    nebula,
+    blackHole,
+    jets,
+    distortion,
+    geodesic,
+    fall,
+    colorTarget,
+    distortionTarget,
+    composition,
+    compositionScene,
+    compositionCamera,
+    composer,
+    renderPass,
+    bloomPass,
+    film,
+    filmQuad: new FullScreenQuad(film),
+  };
