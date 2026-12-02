@@ -310,3 +310,26 @@ function createEngine(renderer: THREE.WebGLRenderer): Engine {
     cameraRig: { camera: new THREE.PerspectiveCamera() },
   } as UpstreamHost;
 
+  host.noises = new Noises(host);
+  const stars = new Stars(host);
+  const nebula = new Nebula(host);
+  host.disc = new Disc(host);
+  const blackHole = new BlackHole(host);
+  const jets = new Jets(host);
+  const distortion = new Distortion(host);
+  host.tidal = new TidalDisruption(host);
+  host.tidal.star.material.color.convertLinearToSRGB();
+  const geodesic = new GeodesicView(host);
+  const fall = new FallView(geodesic);
+
+  const colorTarget = new THREE.WebGLRenderTarget(1, 1, { generateMipmaps: false });
+  const distortionTarget = new THREE.WebGLRenderTarget(1, 1, {
+    generateMipmaps: false,
+    format: THREE.RedFormat,
+  });
+  const composition = new THREE.ShaderMaterial({
+    vertexShader: compositionVertex,
+    fragmentShader: compositionFragment,
+    uniforms: {
+      uDefaultTexture: { value: colorTarget.texture },
+      uDistortionTexture: { value: distortionTarget.texture },
