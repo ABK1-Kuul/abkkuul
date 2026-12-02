@@ -256,3 +256,29 @@ export class BlackHoleEngineAdapter implements FallingScene {
       engine.compositionScene,
       host.noises.scene,
     ];
+    for (const scene of scenes) {
+      scene.traverse((node) => {
+        if (node instanceof THREE.Mesh || node instanceof THREE.Points) {
+          node.geometry.dispose();
+          node.material.dispose();
+        }
+      });
+    }
+    // Upstream fills `gradient` in step by step, so its inferred type is empty.
+    (host.disc.gradient as unknown as { texture: THREE.Texture }).texture.dispose();
+    host.noises.renderTarget.dispose();
+    engine.colorTarget.dispose();
+    engine.distortionTarget.dispose();
+    engine.fall.dispose();
+    engine.bloomPass.dispose();
+    engine.composer.dispose();
+    engine.film.dispose();
+    engine.filmQuad.dispose();
+  }
+
+  private applySize() {
+    if (!this.engine) return;
+    const { colorTarget, distortionTarget, composer, bloomPass, fall } = this.engine;
+    const width = Math.max(1, Math.floor(this.width * this.pixelRatio));
+    const height = Math.max(1, Math.floor(this.height * this.pixelRatio));
+
