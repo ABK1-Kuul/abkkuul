@@ -100,3 +100,28 @@ interface Engine {
  * The hole sits at the origin, and the camera must be a direct child of the
  * world (upstream reads its local position).
  */
+export class BlackHoleEngineAdapter implements FallingScene {
+  private engine: Engine | null = null;
+  private time = 0;
+  private quality: Quality = "high";
+  private width = 1;
+  private height = 1;
+  private pixelRatio = 1;
+  private readonly center = new THREE.Vector3();
+
+  async init(renderer: THREE.WebGLRenderer, signal: AbortSignal) {
+    // Upstream bakes its noise while it is being constructed. Compiling that
+    // shader first keeps the page responsive.
+    const noises = new THREE.ShaderMaterial({
+      vertexShader: noisesVertex,
+      fragmentShader: noisesFragment,
+    });
+    const target = new THREE.WebGLRenderTarget(1, 1);
+    compileMaterials(renderer, target, [noises], true);
+    await waitForPrograms(renderer, signal);
+
+    if (!signal.aborted) {
+      const engine = createEngine(renderer);
+      this.engine = engine;
+      warmUp(engine);
+    }
