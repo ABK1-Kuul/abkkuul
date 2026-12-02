@@ -388,3 +388,25 @@ function createEngine(renderer: THREE.WebGLRenderer): Engine {
     film,
     filmQuad: new FullScreenQuad(film),
   };
+}
+
+/** Compiles shaders up front, except the ray tracer: see prepareFall(). */
+function warmUp(engine: Engine) {
+  const { host, fall, distortion, compositionScene, compositionCamera, colorTarget } = engine;
+  const { renderer, scene, tidal } = host;
+  const { camera } = host.cameraRig;
+
+  tidal.points.visible = true;
+  tidal.star.visible = true;
+  // Programs depend on the output target, so compile with one bound.
+  renderer.setRenderTarget(colorTarget);
+  renderer.compile(scene, camera);
+  renderer.compile(distortion.scene, camera);
+  fall.overlay.visible = true;
+  renderer.compile(compositionScene, compositionCamera);
+  fall.overlay.visible = false;
+  compileMaterials(renderer, colorTarget, [...bloomMaterials(engine.bloomPass), engine.film]);
+  compileMaterials(renderer, null, [engine.film]);
+  tidal.points.visible = !tidal.starAlive && tidal.active;
+  tidal.star.visible = tidal.starAlive;
+}
