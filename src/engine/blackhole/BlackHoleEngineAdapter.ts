@@ -23,3 +23,28 @@ import filmVertex from "./upstream/shaders/film/vertex";
 import noisesFragment from "./upstream/shaders/noises/fragment";
 import noisesVertex from "./upstream/shaders/noises/vertex";
 
+/** Upstream defaults, minus settings for its UI, camera, and audio. */
+const DEFAULT_PARAMS = {
+  massSolar: 4.3e6,
+  spin: 0,
+  discSpeed: 1,
+  doppler: 1,
+  redshift: 1,
+  turbulence: 1,
+  brightness: 1,
+  hotSpot: 0,
+  palette: "quasar",
+  jets: true,
+  jetIntensity: 0.7,
+  nebula: 0.6,
+  geodesic: false,
+  lensing: 1,
+  aberration: 0.8,
+  bloomStrength: 0.5,
+  bloomRadius: 0.8,
+  bloomThreshold: 0.68,
+  grain: 0.65,
+  vignette: 0.5,
+  timeScale: 1,
+};
+
