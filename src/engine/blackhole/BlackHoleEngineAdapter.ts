@@ -1,0 +1,25 @@
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { bloomMaterials, compileMaterials, waitForPrograms } from "@/engine/shared";
+import type { FallingScene, FrameContext, Quality } from "@/experience/types";
+import { FallView } from "./FallView";
+import BlackHole from "./upstream/BlackHole";
+import Disc from "./upstream/Disc";
+import Distortion from "./upstream/Distortion";
+import GeodesicView from "./upstream/GeodesicView";
+import Jets from "./upstream/Jets";
+import Nebula from "./upstream/Nebula";
+import Noises from "./upstream/Noises";
+import Physics from "./upstream/Physics";
+import Stars from "./upstream/Stars";
+import TidalDisruption from "./upstream/TidalDisruption";
+import compositionFragment from "./upstream/shaders/composition/fragment";
+import compositionVertex from "./upstream/shaders/composition/vertex";
+import filmFragment from "./upstream/shaders/film/fragment";
+import filmVertex from "./upstream/shaders/film/vertex";
+import noisesFragment from "./upstream/shaders/noises/fragment";
+import noisesVertex from "./upstream/shaders/noises/vertex";
+
