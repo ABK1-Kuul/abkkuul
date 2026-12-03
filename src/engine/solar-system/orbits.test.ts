@@ -50,3 +50,35 @@ test("orbits close, and stay between their nearest and farthest points", () => {
   }
 });
 
+test("equal times sweep equal areas", () => {
+  for (const { orbit } of planets) {
+    const sweep = (from: number) => {
+      const step = orbit.period / 2000;
+      const a = pointOnOrbit(orbit, eccentricAnomaly(orbit, from));
+      const b = pointOnOrbit(orbit, eccentricAnomaly(orbit, from + step));
+      return Math.abs(a.radius * b.radius * Math.sin(b.angle - a.angle));
+    };
+    for (let i = 1; i < 12; i++) {
+      assert.ok(Math.abs(sweep((i / 12) * orbit.period) / sweep(0) - 1) < 1e-3);
+    }
+  }
+});
+
+test("no planet's moons can ever touch a neighbor", () => {
+  const closest = planets.slice(1).map(() => Infinity);
+  for (let time = 0; time < 12 * 3600; time += 2) {
+    const positions = planets.map(({ orbit }) => positionAt(orbit, time));
+    for (let i = 0; i < closest.length; i++) {
+      const a = positions[i];
+      const b = positions[i + 1];
+      closest[i] = Math.min(closest[i], Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z));
+    }
+  }
+  closest.forEach((distance, i) => {
+    const inner = planets[i];
+    const outer = planets[i + 1];
+    const needed = Math.max(inner.reach + outer.radius, outer.reach + inner.radius);
+    assert.ok(distance > needed, `${inner.id} and ${outer.id}: ${distance} is under ${needed}`);
+  });
+});
+
