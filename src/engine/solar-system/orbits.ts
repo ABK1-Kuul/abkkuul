@@ -34,3 +34,41 @@ export function createOrbit(shape: OrbitShape, index: number): Orbit {
   const periapsis = index * 1.7;
   return {
     distance: shape.distance,
+    eccentricity: shape.eccentricity,
+    inclination: shape.inclination * RADIANS,
+    node,
+    periapsis,
+    start: shape.start * RADIANS - periapsis - node,
+    // Kepler's third law.
+    period: YEAR_AT_ONE * shape.distance ** 1.5,
+  };
+}
+
+const meanAnomaly = (orbit: Orbit, time: number) =>
+  orbit.start + (time / orbit.period) * 2 * Math.PI;
+
+/**
+ * Solves Kepler's equation for the eccentric anomaly: the angle along the
+ * ellipse as seen from its center. A few steps are exact for mild ellipses.
+ */
+export function eccentricAnomaly(orbit: Orbit, time: number) {
+  const mean = meanAnomaly(orbit, time);
+  let angle = mean;
+  for (let i = 0; i < 5; i++) {
+    angle -=
+      (angle - orbit.eccentricity * Math.sin(angle) - mean) /
+      (1 - orbit.eccentricity * Math.cos(angle));
+  }
+  return angle;
+}
+
+/** Position within the orbit's own plane, measured from the star. */
+export function pointOnOrbit(orbit: Orbit, anomaly: number) {
+  const along = orbit.distance * (Math.cos(anomaly) - orbit.eccentricity);
+  const across =
+    orbit.distance * Math.sqrt(1 - orbit.eccentricity ** 2) * Math.sin(anomaly);
+  return {
+    radius: Math.hypot(along, across),
+    /** Direction from the star, measured from the node. */
+    angle: Math.atan2(across, along) + orbit.periapsis,
+  };
