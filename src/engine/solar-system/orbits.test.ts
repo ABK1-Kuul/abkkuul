@@ -82,3 +82,31 @@ test("no planet's moons can ever touch a neighbor", () => {
   });
 });
 
+test("moons of one planet never touch each other, or the planet", () => {
+  for (const { id, ringed, sizes } of planets) {
+    let edge = 1;
+    sizes.forEach((size, index) => {
+      assert.ok(moonDistance(index, ringed) - size > edge, `${id}, moon ${index}`);
+      edge = moonDistance(index, ringed) + size;
+    });
+  }
+});
+
+test("satellites never meet each other, or any planet's moons", () => {
+  for (const { id, orbit, reach: size } of planets) {
+    const [near, far] = [1 - orbit.eccentricity, 1 + orbit.eccentricity].map((n) => n * orbit.distance);
+    const gap = Math.max(near - SATELLITE_DISTANCE, SATELLITE_DISTANCE - far);
+    assert.ok(gap > size + SATELLITE_SPAN / 2, `${id}: ${gap} is under ${size + SATELLITE_SPAN / 2}`);
+  }
+  for (let time = 0; time < 800; time += 1) {
+    const all = experience.map((_, index) => satelliteAt(index, experience.length, time));
+    all.forEach(({ position: a, normal }, i) => {
+      assert.ok(Math.abs(length(a) - SATELLITE_DISTANCE) < 1e-9);
+      assert.ok(Math.abs(a.x * normal.x + a.y * normal.y + a.z * normal.z) < 1e-9);
+      for (const { position: b } of all.slice(i + 1)) {
+        const distance = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+        assert.ok(distance > 4 * SATELLITE_SPAN, `${distance} at ${time}`);
+      }
+    });
+  }
+});
