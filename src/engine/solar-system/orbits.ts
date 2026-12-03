@@ -72,3 +72,36 @@ export function pointOnOrbit(orbit: Orbit, anomaly: number) {
     /** Direction from the star, measured from the node. */
     angle: Math.atan2(across, along) + orbit.periapsis,
   };
+}
+
+/** Rotation that keeps one side of a planet facing the star. */
+export const lockedRotation = (orbit: Orbit, time: number) =>
+  meanAnomaly(orbit, time) + orbit.periapsis + Math.PI;
+
+/** Position in the scene, with the star at the center. */
+export function positionAt(orbit: Orbit, time: number) {
+  const { radius, angle } = pointOnOrbit(orbit, eccentricAnomaly(orbit, time));
+  const x = Math.sin(angle) * radius;
+  const flat = Math.cos(angle) * radius;
+  const y = -flat * Math.sin(orbit.inclination);
+  const z = flat * Math.cos(orbit.inclination);
+  const cos = Math.cos(orbit.node);
+  const sin = Math.sin(orbit.node);
+  return { x: x * cos + z * sin, y, z: z * cos - x * sin };
+}
+
+/** Moon distance, in planet radii. Moons stay outside a planet's rings. */
+export const moonDistance = (index: number, ringed: boolean) =>
+  (ringed ? 2.5 : 2.1) * 1.15 ** index;
+
+/** Moon size, in planet radii. It shows how many projects use the skill. */
+export const moonSize = (projects: number) => 0.09 + 0.02 * projects;
+
+/** Seconds per orbit. The 1.5 power is Kepler's third law again. */
+export const moonPeriod = (index: number) => INNER_MONTH * 1.15 ** (1.5 * index);
+
+/** Everything that belongs to a planet fits within this distance of it. */
+export function reach(radius: number, moonSizes: readonly number[], ringed: boolean) {
+  const edges = moonSizes.map((size, index) => moonDistance(index, ringed) + size);
+  return radius * Math.max(1, ...edges);
+}
