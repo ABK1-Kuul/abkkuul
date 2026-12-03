@@ -105,3 +105,39 @@ export function reach(radius: number, moonSizes: readonly number[], ringed: bool
   const edges = moonSizes.map((size, index) => moonDistance(index, ringed) + size);
   return radius * Math.max(1, ...edges);
 }
+
+/** Satellites circle the star in the widest gap between planets. */
+export const SATELLITE_DISTANCE = 16.4;
+/** Largest dimension of a satellite. Far bigger than life, to be seen at all. */
+export const SATELLITE_SPAN = 1.3;
+const SATELLITE_TILT = 55 * RADIANS;
+const SATELLITE_PERIOD = YEAR_AT_ONE * SATELLITE_DISTANCE ** 1.5;
+
+/**
+ * Position and orbit direction of one satellite in a Walker delta pattern: the
+ * layout that real constellations such as GPS are based on. Orbits share one
+ * size and tilt, their planes are spread evenly, and each satellite runs a
+ * fixed step ahead of the one in the next plane.
+ */
+export function satelliteAt(index: number, count: number, time: number) {
+  const node = (index / count) * 2 * Math.PI + 0.5;
+  const angle = (time / SATELLITE_PERIOD) * 2 * Math.PI + (index / count) * 2 * Math.PI + 0.9;
+  const turn = (x: number, flat: number, height: number) => {
+    const y = height * Math.cos(SATELLITE_TILT) - flat * Math.sin(SATELLITE_TILT);
+    const z = height * Math.sin(SATELLITE_TILT) + flat * Math.cos(SATELLITE_TILT);
+    return {
+      x: x * Math.cos(node) + z * Math.sin(node),
+      y,
+      z: z * Math.cos(node) - x * Math.sin(node),
+    };
+  };
+  return {
+    position: turn(
+      Math.sin(angle) * SATELLITE_DISTANCE,
+      Math.cos(angle) * SATELLITE_DISTANCE,
+      0,
+    ),
+    /** Square to the orbit. */
+    normal: turn(0, 0, 1),
+  };
+}
