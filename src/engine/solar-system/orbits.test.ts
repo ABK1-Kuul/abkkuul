@@ -28,3 +28,25 @@ const planets = projects.map(({ id, planet, skills }, index) => {
     orbit: createOrbit(planet.orbit, index),
     reach: reach(planet.radius, sizes, ringed),
   };
+});
+const length = ({ x, y, z }: { x: number; y: number; z: number }) => Math.hypot(x, y, z);
+
+test("periods follow Kepler's third law", () => {
+  const constants = planets.map(({ orbit }) => orbit.period ** 2 / orbit.distance ** 3);
+  for (const value of constants) assert.ok(Math.abs(value / constants[0] - 1) < 1e-9);
+  assert.ok(Math.abs(moonPeriod(2) / moonPeriod(0) - (1.15 ** 2) ** 1.5) < 1e-9);
+});
+
+test("orbits close, and stay between their nearest and farthest points", () => {
+  for (const { orbit } of planets) {
+    const before = positionAt(orbit, 0);
+    const after = positionAt(orbit, orbit.period);
+    assert.ok(Math.hypot(before.x - after.x, before.y - after.y, before.z - after.z) < 1e-6);
+    for (let i = 0; i < 200; i++) {
+      const distance = length(positionAt(orbit, (i / 200) * orbit.period));
+      assert.ok(distance > orbit.distance * (1 - orbit.eccentricity) - 1e-6);
+      assert.ok(distance < orbit.distance * (1 + orbit.eccentricity) + 1e-6);
+    }
+  }
+});
+
