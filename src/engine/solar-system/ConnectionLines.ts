@@ -64,3 +64,36 @@ export class ConnectionLines {
     this.visibility = approach(this.visibility, shown ? 1 : 0);
     this.material.opacity = this.visibility * OPACITY;
     this.root.visible = this.visibility > 0.01;
+    if (!shown) return;
+    this.lines.forEach((line, index) => {
+      const planet = planets[index];
+      line.visible = planet !== undefined;
+      if (planet) this.place(line, source, planet);
+    });
+  }
+
+  private place(line: Line2, from: LinkEnd, to: LinkEnd) {
+    const { start, end, direction } = this;
+    direction.subVectors(to.position, from.position).normalize();
+    start.copy(from.position).addScaledVector(direction, from.radius * 1.5);
+    end.copy(to.position).addScaledVector(direction, -to.radius * 1.5);
+    const arch = start.distanceTo(end) * ARCH;
+
+    // Each segment stores both of its ends.
+    const { data } = line.geometry.attributes.instanceStart as THREE.InterleavedBufferAttribute;
+    for (let i = 0; i <= SEGMENTS; i++) {
+      const t = i / SEGMENTS;
+      const x = start.x + (end.x - start.x) * t;
+      const y = start.y + (end.y - start.y) * t + Math.sin(Math.PI * t) * arch;
+      const z = start.z + (end.z - start.z) * t;
+      if (i < SEGMENTS) data.set([x, y, z], i * 6);
+      if (i > 0) data.set([x, y, z], i * 6 - 3);
+    }
+    data.needsUpdate = true;
+  }
+
+  dispose() {
+    for (const line of this.lines) line.geometry.dispose();
+    this.material.dispose();
+  }
+}
