@@ -33,3 +33,37 @@ export class OrbitLine {
     // Not colors: each point's place along the orbit, for the fade below.
     geometry.setColors(places);
 
+    this.material = new LineMaterial({
+      linewidth: WIDTH,
+      vertexColors: true,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    this.material.uniforms.uPlanetAt = this.planetAt;
+    this.material.uniforms.uWhole = this.whole;
+    this.material.uniforms.uTail = { value: TAIL_SECONDS / orbit.period };
+    this.material.uniforms.uTint = { value: new THREE.Color(color) };
+    this.material.fragmentShader =
+      "uniform float uPlanetAt;\nuniform float uTail;\nuniform float uWhole;\nuniform vec3 uTint;\n" +
+      this.material.fragmentShader.replace(
+        "#include <color_fragment>",
+        `float behind = fract(uPlanetAt - vColor.r);
+         float tail = max(1.0 - behind / uTail, 0.0);
+         float line = uWhole * (0.3 + 0.5 * (1.0 - behind) * (1.0 - behind));
+         diffuseColor.rgb = uTint * max(tail * tail * 0.9, line);`,
+      );
+    this.object = new Line2(geometry, this.material);
+  }
+
+  /** `anomaly` is the planet's eccentric anomaly; `highlight` is 0 to 1. */
+  update(anomaly: number, highlight: number) {
+    this.planetAt.value = THREE.MathUtils.euclideanModulo(anomaly / (2 * Math.PI), 1);
+    this.whole.value = highlight;
+  }
+
+  dispose() {
+    this.object.geometry.dispose();
+    this.material.dispose();
+  }
+}
