@@ -32,3 +32,35 @@ export class ConnectionLines {
   private readonly end = new THREE.Vector3();
   private readonly direction = new THREE.Vector3();
 
+  /** `count` is the most planets any one object can connect to. */
+  constructor(count: number) {
+    const color = new THREE.Color("#80b7d8");
+    const colors: number[] = [];
+    for (let i = 0; i <= SEGMENTS; i++) {
+      // Brightest at both ends, so it reads as a connection, not an object.
+      const strength = 0.35 + 0.65 * Math.abs((2 * i) / SEGMENTS - 1) ** 2;
+      colors.push(color.r * strength, color.g * strength, color.b * strength);
+    }
+    this.lines = Array.from({ length: count }, () => {
+      const geometry = new LineGeometry()
+        .setPositions(new Float32Array((SEGMENTS + 1) * 3))
+        .setColors(colors);
+      const line = new Line2(geometry, this.material);
+      // Its points move, which would leave culling with an outdated size.
+      line.frustumCulled = false;
+      this.root.add(line);
+      return line;
+    });
+    this.root.visible = false;
+  }
+
+  /** Without an object, the lines fade out where they are. */
+  update(
+    source: LinkEnd | null,
+    planets: readonly LinkEnd[],
+    approach: (from: number, to: number) => number,
+  ) {
+    const shown = source !== null && planets.length > 0;
+    this.visibility = approach(this.visibility, shown ? 1 : 0);
+    this.material.opacity = this.visibility * OPACITY;
+    this.root.visible = this.visibility > 0.01;
