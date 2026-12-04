@@ -1,0 +1,54 @@
+import * as THREE from "three";
+import type { PlanetSource, SurfaceStyle } from "@/types/celestial";
+import { MAX_MOONS, MoonSystem, type MoonMaps } from "./MoonSystem";
+import { OrbitLine } from "./OrbitLine";
+import { eccentricAnomaly, lockedRotation, moonSize, pointOnOrbit, reach, type Orbit } from "./orbits";
+import { PlanetRing } from "./PlanetRing";
+import { bodyVertex, haloFragment, haloVertex, planetFragment } from "./shaders";
+import { SurfaceMap } from "./SurfaceMap";
+
+const RELIEF: Record<SurfaceStyle, number> = { terrain: 5, banded: 0.6, cracked: 3, cratered: 3 };
+/**
+ * Where a planet's axis leans at time zero: mostly toward the star, as in
+ * midsummer. Lean never turns, so the season changes as the planet orbits.
+ */
+const FIRST_SEASON = 0.7;
+/** Distance at which sunlight has its base strength. */
+const SUNLIGHT_DISTANCE = 14;
+
+/** Extra light on a planet that is pointed at, or connected to a skill. */
+const HIGHLIGHT_LIGHT = 0.35;
+/** Share of sunlight a planet passes on to its moons. */
+const PLANETSHINE = 0.09;
+
+/**
+ * Sunlight by distance. The real falloff is a square, which would leave the
+ * outer planets black beside the inner ones.
+ */
+const sunlightAt = (distance: number) => 1.4 * (SUNLIGHT_DISTANCE / distance) ** 0.4;
+
+/**
+ * A project planet with its orbit line and skill moons.
+ *
+ * The nesting comes from KyleGough/solar-system: orbit (inclination) → origin
+ * (position) → equator (axial tilt) → globe (daily spin). Rings and moons hang
+ * from the equator, so they follow the tilt but not the spin.
+ */
+export class PlanetBody {
+  readonly id: string;
+  readonly radius: number;
+  /** Radius to keep in view, which includes part of a ring. */
+  readonly frameRadius: number;
+  /** Radius that holds all of its moons. */
+  readonly reach: number;
+  readonly root = new THREE.Group();
+  readonly worldPosition = new THREE.Vector3();
+  readonly surface: SurfaceMap;
+  /** Skill of each moon, from the innermost out. */
+  readonly skills: readonly string[];
+  highlighted = false;
+  /** Draws the planet and its moons larger than life. */
+  magnification = 1;
+  /** Whether the camera is at this planet. */
+  near = false;
+
