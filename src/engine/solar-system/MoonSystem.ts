@@ -133,3 +133,71 @@ export class MoonSystem {
         new THREE.ShaderMaterial({
           defines: { OCCLUDERS: 1, PLANETSHINE: 1 },
           vertexShader: bodyVertex,
+          fragmentShader: planetFragment,
+          uniforms: {
+            uMap: { value: map.texture },
+            uTexel: { value: map.texel },
+            uAtmosphere: { value: new THREE.Color(air) },
+            uAir: { value: air ? 0.8 : 0 },
+            uRelief: { value: relief },
+            uSea: { value: 0 },
+            uSunlight: { value: sunlight },
+            uPolar: { value: 1 },
+            uOccluders: { value: [this.planetSphere] },
+            uShine: { value: shine },
+          },
+        }),
+      );
+      const angle = (i / moons.length) * Math.PI * 2 + 0.6;
+      const distance = planetRadius * moonDistance(i, ringed);
+      mesh.position.set(Math.sin(angle) * distance, 0, Math.cos(angle) * distance);
+      mesh.scale.setScalar(planetRadius * size);
+
+      const trail = new Line2(this.trailGeometry, this.trailMaterial);
+      trail.scale.setScalar(distance);
+      trail.rotation.y = angle;
+      this.trails.push(trail);
+
+      const pivot = new THREE.Group();
+      pivot.add(mesh, trail);
+      const plane = new THREE.Group();
+      plane.rotation.z = (i % 2 ? -1 : 1) * 0.03 * (i + 1);
+      plane.add(pivot);
+      this.root.add(plane);
+      this.moons.push({ pivot, mesh, speed: (2 * Math.PI) / moonPeriod(i) });
+    });
+  }
+
+  /** `near` is whether the camera is at this planet. From afar, trails only clutter. */
+  update(elapsed: number, near: boolean, approach: (from: number, to: number) => number) {
+    for (const { pivot, speed } of this.moons) pivot.rotation.y = elapsed * speed;
+    this.trailVisibility = approach(this.trailVisibility, near ? 1 : 0);
+    this.trailMaterial.opacity = this.trailVisibility * TRAIL_OPACITY;
+    for (const trail of this.trails) trail.visible = this.trailVisibility > 0.01;
+  }
+
+  /** Call once world matrices are up to date. */
+  updateShadows(planet: THREE.Vector3) {
+    this.planetSphere.set(planet.x, planet.y, planet.z, this.planetRadius);
+    this.moons.forEach((_, index) => {
+      const radius = this.locate(index, this.position)!;
+      const { x, y, z } = this.position;
+      this.spheres[index]?.set(x, y, z, radius);
+    });
+  }
+
+  /** Writes a moon's world position and returns its radius, or null. */
+  locate(index: number, out: THREE.Vector3) {
+    const moon = this.moons[index];
+    if (!moon) return null;
+    out.setFromMatrixPosition(moon.mesh.matrixWorld);
+    return moon.mesh.scale.x;
+  }
+
+  dispose() {
+    this.geometry.dispose();
+    this.trailGeometry.dispose();
+    this.trailMaterial.dispose();
+    for (const { mesh } of this.moons) mesh.material.dispose();
+  }
+}
