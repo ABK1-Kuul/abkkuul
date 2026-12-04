@@ -154,3 +154,52 @@ export class PlanetBody {
           depthWrite: false,
         }),
       );
+      halo.scale.y = polar;
+      equator.add(halo);
+      this.disposables.push(halo.geometry, halo.material);
+    }
+
+    this.line = new OrbitLine(orbit, appearance.accent);
+    this.root.add(this.line.object);
+    this.disposables.push(
+      this.surface,
+      this.moons,
+      this.line,
+      this.globe.geometry,
+      this.globe.material,
+    );
+  }
+
+  update(elapsed: number, delta: number) {
+    const anomaly = eccentricAnomaly(this.orbit, elapsed);
+    const { radius, angle } = pointOnOrbit(this.orbit, anomaly);
+    this.origin.position.set(Math.sin(angle) * radius, 0, Math.cos(angle) * radius);
+    this.globe.rotation.y =
+      this.spinPeriod === "locked"
+        ? lockedRotation(this.orbit, elapsed)
+        : (elapsed / this.spinPeriod) * 2 * Math.PI;
+
+    // A still frame has no time to animate, so jump to the end state.
+    const approach = (from: number, to: number) =>
+      delta === 0 ? to : THREE.MathUtils.damp(from, to, 8, delta);
+    this.moons.update(elapsed, this.near, approach);
+    this.origin.scale.setScalar(approach(this.origin.scale.x, this.magnification));
+    this.highlight = approach(this.highlight, this.highlighted ? 1 : 0);
+    this.globe.material.uniforms.uSunlight.value =
+      this.sunlight * (1 + HIGHLIGHT_LIGHT * this.highlight);
+    this.line.update(anomaly, this.highlight);
+
+    this.root.updateMatrixWorld();
+    this.worldPosition.setFromMatrixPosition(this.origin.matrixWorld);
+    this.moons.updateShadows(this.worldPosition);
+  }
+
+  /** Writes a moon's world position and returns its radius, or null. */
+  locateMoon(index: number, out: THREE.Vector3) {
+    return this.moons.locate(index, out);
+  }
+
+  dispose() {
+    for (const item of this.disposables) item.dispose();
+  }
+}
