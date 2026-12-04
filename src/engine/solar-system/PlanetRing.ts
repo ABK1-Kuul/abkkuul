@@ -41,3 +41,46 @@ export class PlanetRing {
   readonly strip: THREE.DataTexture;
   readonly span: THREE.Vector2;
 
+  constructor(color: string, planetRadius: number, polar: number, sunlight: number) {
+    const data = new Uint8Array(SAMPLES * 4);
+    for (let i = 0; i < SAMPLES; i++) {
+      const { depth, brightness } = sampleRing(INNER + ((i + 0.5) / SAMPLES) * (OUTER - INNER));
+      data[i * 4] = brightness * 255;
+      data[i * 4 + 3] = Math.min(depth / 3, 1) * 255;
+    }
+    this.strip = new THREE.DataTexture(data, SAMPLES, 1);
+    this.strip.generateMipmaps = true;
+    this.strip.minFilter = THREE.LinearMipmapLinearFilter;
+    this.strip.magFilter = THREE.LinearFilter;
+    this.strip.anisotropy = 8;
+    this.strip.needsUpdate = true;
+    this.span = new THREE.Vector2(INNER, OUTER).multiplyScalar(planetRadius);
+
+    this.mesh = new THREE.Mesh(
+      new THREE.RingGeometry(this.span.x, this.span.y, 192, 1),
+      new THREE.ShaderMaterial({
+        vertexShader: ringVertex,
+        fragmentShader: ringFragment,
+        uniforms: {
+          uRing: { value: this.strip },
+          uRingSpan: { value: this.span },
+          uColor: { value: new THREE.Color(color) },
+          uPlanetRadius: { value: planetRadius },
+          uPolar: { value: polar },
+          uSunlight: { value: sunlight },
+        },
+        side: THREE.DoubleSide,
+        transparent: true,
+        premultipliedAlpha: true,
+        depthWrite: false,
+      }),
+    );
+    this.mesh.rotation.x = Math.PI / 2;
+  }
+
+  dispose() {
+    this.strip.dispose();
+    this.mesh.geometry.dispose();
+    this.mesh.material.dispose();
+  }
+}
