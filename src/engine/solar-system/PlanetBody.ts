@@ -96,3 +96,61 @@ export class PlanetBody {
       this.disposables.push(ring);
     }
 
+    const sized = moons.map(({ skill, material }) => ({
+      material,
+      size: moonSize(countProjects(skill)),
+    }));
+    this.reach = reach(radius, sized.map(({ size }) => size), ring !== undefined);
+    this.moons = new MoonSystem(
+      sized,
+      radius,
+      ring !== undefined,
+      new THREE.Color(appearance.palette[2]).multiplyScalar(PLANETSHINE),
+      sunlight,
+      moonMaps,
+    );
+    equator.add(this.moons.root);
+
+    this.surface = new SurfaceMap(appearance, mapWidth);
+    this.globe = new THREE.Mesh(
+      new THREE.SphereGeometry(radius, 96, 64),
+      new THREE.ShaderMaterial({
+        defines: { OCCLUDERS: MAX_MOONS, ...(ring && { RING: 1 }) },
+        vertexShader: bodyVertex,
+        fragmentShader: planetFragment,
+        uniforms: {
+          uMap: { value: this.surface.texture },
+          uTexel: { value: this.surface.texel },
+          uAtmosphere: { value: new THREE.Color(atmosphere?.color) },
+          uAir: { value: atmosphere ? 0.75 : 0 },
+          uRelief: { value: RELIEF[style] },
+          uSea: { value: style === "terrain" ? 1 : 0 },
+          uSunlight: { value: sunlight },
+          uPolar: { value: polar },
+          uOccluders: { value: this.moons.spheres },
+          uRing: { value: ring?.strip ?? null },
+          uRingSpan: { value: ring?.span ?? null },
+        },
+      }),
+    );
+    this.globe.scale.y = polar;
+    equator.add(this.globe);
+
+    if (atmosphere) {
+      const halo = new THREE.Mesh(
+        new THREE.SphereGeometry(radius * (1 + atmosphere.height), 96, 64),
+        new THREE.ShaderMaterial({
+          vertexShader: haloVertex,
+          fragmentShader: haloFragment,
+          uniforms: {
+            uAtmosphere: { value: new THREE.Color(atmosphere.color) },
+            uRadius: { value: radius },
+            uHeight: { value: atmosphere.height },
+            uSunlight: { value: sunlight },
+          },
+          side: THREE.BackSide,
+          blending: THREE.AdditiveBlending,
+          transparent: true,
+          depthWrite: false,
+        }),
+      );
