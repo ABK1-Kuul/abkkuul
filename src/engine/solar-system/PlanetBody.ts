@@ -52,3 +52,47 @@ export class PlanetBody {
   /** Whether the camera is at this planet. */
   near = false;
 
+  private readonly origin = new THREE.Group();
+  private readonly globe: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
+  private readonly moons: MoonSystem;
+  private readonly line: OrbitLine;
+  private readonly spinPeriod: number | "locked";
+  private readonly disposables: { dispose(): void }[] = [];
+  private readonly sunlight: number;
+  private highlight = 0;
+
+  constructor(
+    source: PlanetSource,
+    private readonly orbit: Orbit,
+    mapWidth: number,
+    moonMaps: MoonMaps,
+    /** How many projects use a skill. */
+    countProjects: (skill: string) => number,
+  ) {
+    const { appearance, moons } = source;
+    const { atmosphere, spin, radius, style } = appearance;
+    this.id = source.id;
+    this.radius = radius;
+    this.frameRadius = appearance.ring ? radius * 1.25 : radius;
+    this.spinPeriod = spin.period;
+    const polar = 1 - (spin.flattening ?? 0);
+    const sunlight = sunlightAt(orbit.distance);
+    this.sunlight = sunlight;
+    this.skills = moons.map(({ skill }) => skill);
+
+    this.root.rotation.set(orbit.inclination, orbit.node, 0, "YXZ");
+    this.root.add(this.origin);
+    const equator = new THREE.Group();
+    const start = pointOnOrbit(orbit, eccentricAnomaly(orbit, 0)).angle;
+    const lean = start + Math.PI + FIRST_SEASON;
+    equator.rotation.set(THREE.MathUtils.degToRad(spin.tilt), spin.tilt === 0 ? 0 : lean, 0, "YXZ");
+    this.origin.add(equator);
+
+    const ring = appearance.ring
+      ? new PlanetRing(appearance.ring, radius, polar, sunlight)
+      : undefined;
+    if (ring) {
+      equator.add(ring.mesh);
+      this.disposables.push(ring);
+    }
+
