@@ -324,3 +324,32 @@ varying vec3 vPosition;
 varying vec3 vCamera;
 varying vec3 vSun;
 void main() {
+  mat4 toLocal = inverse(modelMatrix);
+  vPosition = position;
+  vCamera = (toLocal * vec4(cameraPosition, 1.0)).xyz;
+  vSun = (toLocal * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`;
+
+/**
+ * A thin layer of ice particles that reflects light on its sunlit face and
+ * lets some through to the other (Chandrasekhar's single scattering).
+ */
+export const ringFragment = /* glsl */ `
+/** Brightness (r) and optical depth / 3 (a), from inner to outer edge. */
+uniform sampler2D uRing;
+uniform vec2 uRingSpan;
+uniform vec3 uColor;
+uniform float uPlanetRadius;
+uniform float uPolar;
+uniform float uSunlight;
+varying vec3 vPosition;
+varying vec3 vCamera;
+varying vec3 vSun;
+
+void main() {
+  float t = (length(vPosition.xy) - uRingSpan.x) / (uRingSpan.y - uRingSpan.x);
+  vec4 ring = texture2D(uRing, vec2(t, 0.5));
+  float depth = ring.a * 3.0;
+
