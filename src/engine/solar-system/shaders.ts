@@ -406,3 +406,30 @@ varying vec4 vColor;
 varying vec3 vNormal;
 varying vec3 vWorldPosition;
 void main() {
+  vColor = color;
+  vNormal = mat3(modelMatrix) * normal;
+  vec4 world = modelMatrix * vec4(position, 1.0);
+  vWorldPosition = world.xyz;
+  gl_Position = projectionMatrix * viewMatrix * world;
+}
+`;
+
+/** Lit by the star at the origin, like everything else. */
+export const satelliteFragment = /* glsl */ `
+varying vec4 vColor;
+varying vec3 vNormal;
+varying vec3 vWorldPosition;
+void main() {
+  vec3 L = normalize(-vWorldPosition);
+  vec3 V = normalize(cameraPosition - vWorldPosition);
+  vec3 N = normalize(vNormal);
+  if (dot(N, V) < 0.0) N = -N;
+  float light = max(dot(N, L), 0.0);
+  float gloss = mix(0.25, 1.0, vColor.a);
+  vec3 glint = mix(vec3(0.5), vColor.rgb * 2.0, vColor.a) * pow(max(dot(N, normalize(L + V)), 0.0), 40.0);
+  // Foil reflects a little starlight from every side, which keeps shapes readable.
+  float sky = 0.07 + 0.08 * pow(1.0 - max(dot(N, V), 0.0), 2.0);
+  vec3 color = vColor.rgb * (light * 1.25 + sky) + glint * gloss * light;
+  gl_FragColor = vec4(min(color, 0.98), 1.0);
+}
+`;
