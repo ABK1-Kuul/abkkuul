@@ -240,3 +240,36 @@ void main() {
   }
 #endif
 
+  vec3 received = vec3(light * sun * uSunlight + 0.012);
+#ifdef PLANETSHINE
+  // Strongest where the planet shows the moon its day side.
+  vec3 toPlanet = normalize(uOccluders[0].xyz - vWorldPosition);
+  float day = 0.5 + 0.5 * dot(toPlanet, normalize(uOccluders[0].xyz));
+  received += uShine * max(dot(smoothN, toPlanet), 0.0) * day * uSunlight;
+#endif
+  vec3 color = surface.rgb * received;
+
+  float sea = uSea * (1.0 - smoothstep(0.471, 0.48, surface.a));
+  color += sea * pow(max(dot(N, normalize(L + V)), 0.0), 90.0) * light * sun * vec3(1.0, 0.9, 0.75) * 0.5;
+
+  // Looking through more air at the edge. Low sun turns it warm.
+  float rim = pow(1.0 - max(dot(smoothN, V), 0.0), 3.5);
+  vec3 air = mix(uAtmosphere * vec3(1.5, 0.75, 0.5), uAtmosphere, smoothstep(-0.05, 0.4, facing));
+  color += air * rim * uAir * smoothstep(-0.12, 0.35, facing) * mix(0.3, 1.0, sun);
+  // Stay below the bloom threshold: only the star should glow.
+  gl_FragColor = vec4(min(color, 0.98), 1.0);
+}
+`;
+
+/** Works in the planet's own space, where a flattened planet is a ball. */
+export const haloVertex = /* glsl */ `
+varying vec3 vPosition;
+varying vec3 vCamera;
+varying vec3 vSun;
+void main() {
+  mat4 toLocal = inverse(modelMatrix);
+  vPosition = position;
+  vCamera = (toLocal * vec4(cameraPosition, 1.0)).xyz;
+  vSun = (toLocal * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
