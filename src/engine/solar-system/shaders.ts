@@ -83,3 +83,27 @@ void main() {
   vec3 dir = vec3(-cos(phi) * sin(theta), cos(theta), sin(phi) * sin(theta));
   vec3 p = dir + uSeed * 0.731;
 
+  vec3 color;
+  float height;
+#if STYLE == 0
+    // Terrain: a flat sea with rising land and pale caps.
+    vec3 warp = vec3(fbm(p * 2.0, 4), fbm(p * 2.0 + 9.0, 4), fbm(p * 2.0 + 31.0, 4));
+    float h = fbm(p * 1.7 + warp * 0.8, 7) * 1.5 + 0.48;
+    float land = smoothstep(0.47, 0.5, h);
+    color = mix(mix(uPalette[0], uPalette[1], smoothstep(0.15, 0.47, h)),
+                mix(uPalette[2], uPalette[3], smoothstep(0.52, 0.82, h)), land);
+    float cap = smoothstep(0.82, 0.9, abs(dir.y) + fbm(p * 5.0, 4) * 0.2);
+    color = mix(color, vec3(0.86, 0.91, 0.95), cap);
+    height = max(max(h, 0.47), cap * 0.55);
+#elif STYLE == 1
+    // Banded: stretched, swirling cloud belts.
+    float swirl = fbm(vec3(p.x * 2.5, p.y * 7.0, p.z * 2.5), 5);
+    float lat = dir.y * 5.0 + swirl * 0.9;
+    // One oval storm, which pushes the bands around it.
+    const vec3 eye = vec3(0.0, -0.36, 0.933);
+    vec2 q = vec2(dir.x, dot(dir, vec3(0.0, 0.933, 0.36)) * 1.9) / 0.34;
+    vec2 ragged = vec2(swirl, fbm(p * 6.0 + 5.0, 4));
+    float r = length(q + ragged * 0.45);
+    float front = uStorm * step(0.0, dot(dir, eye));
+    lat += front * sign(q.y) * exp(-r * r * 0.6) * 0.7;
+    float band = 0.5 + 0.5 * sin(lat * 3.0 + fbm(vec3(uSeed, lat * 1.3, 0.5), 3) * 4.0);
