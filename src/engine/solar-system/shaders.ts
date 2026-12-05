@@ -296,3 +296,31 @@ void main() {
   vec3 air = mix(uAtmosphere * vec3(1.5, 0.75, 0.5), uAtmosphere, smoothstep(-0.1, 0.4, facing));
   gl_FragColor = vec4(air * density * smoothstep(-0.25, 0.45, facing) * 0.55 * uSunlight, 1.0);
 }
+`;
+
+export const starFragment = /* glsl */ `
+uniform float uTime;
+varying vec3 vObjectNormal;
+varying vec3 vWorldPosition;
+varying vec3 vCenter;
+${noise}
+
+void main() {
+  vec3 p = normalize(vObjectNormal);
+  float flow = fbm(p * 3.0 + vec3(0.0, uTime * 0.02, 0.0), 3);
+  float grain = fbm(p * 9.0 + flow * 2.5 + uTime * 0.04, 4);
+  float heat = 0.62 + flow * 0.6 + grain * 0.85;
+  float facing = max(dot(normalize(vWorldPosition - vCenter), normalize(cameraPosition - vWorldPosition)), 0.0);
+  vec3 color = mix(vec3(0.95, 0.25, 0.04), vec3(1.0, 0.72, 0.34), smoothstep(0.25, 0.75, heat));
+  color = mix(color, vec3(1.0, 0.93, 0.78), smoothstep(0.7, 1.1, heat));
+  // Cooler toward the edge, like a real star's limb.
+  gl_FragColor = vec4(color * mix(0.5, 1.45, pow(facing, 0.6)), 1.0);
+}
+`;
+
+/** The ring lies flat in its own space, with the planet at the center. */
+export const ringVertex = /* glsl */ `
+varying vec3 vPosition;
+varying vec3 vCamera;
+varying vec3 vSun;
+void main() {
