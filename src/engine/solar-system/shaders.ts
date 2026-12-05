@@ -216,3 +216,27 @@ void main() {
   float stretch = max(length(n.xz), 0.2);
   // A flattened planet's ground faces the poles a little more.
   n = normalize(n / vec3(1.0, uPolar, 1.0));
+  vec3 north = cross(n, east);
+  vec3 bumped = normalize(n - uRelief * (dx / stretch * east + dy * north));
+  vec3 N = normalize(vRotation * bumped);
+  vec3 smoothN = normalize(vRotation * n);
+
+  vec3 L = normalize(-vWorldPosition);
+  vec3 V = normalize(cameraPosition - vWorldPosition);
+  float facing = dot(smoothN, L);
+  // Fade relief at night, so slopes can't catch light the star can't reach.
+  float light = max(mix(facing, dot(N, L), smoothstep(0.0, 0.2, facing)), 0.0);
+
+  float sun = 1.0;
+  for (int i = 0; i < OCCLUDERS; i++) sun *= sunPast(uOccluders[i], L);
+#ifdef RING
+  vec3 axis = vRotation[1];
+  float height = dot(axis, L);
+  float reach = dot(vCenter - vWorldPosition, axis) / height;
+  if (reach > 0.0) {
+    float radius = length(vWorldPosition + L * reach - vCenter);
+    float t = (radius - uRingSpan.x) / (uRingSpan.y - uRingSpan.x);
+    if (t > 0.0 && t < 1.0) sun *= exp(-texture2D(uRing, vec2(t, 0.5)).a * 3.0 / max(abs(height), 0.15));
+  }
+#endif
+
