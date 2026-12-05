@@ -51,3 +51,35 @@ uniform float uFine;
 varying vec2 vUv;
 ${noise}
 
+vec3 ramp(float t) {
+  t = clamp(t, 0.0, 1.0) * 3.0;
+  vec3 c = mix(uPalette[0], uPalette[1], smoothstep(0.0, 1.0, t));
+  c = mix(c, uPalette[2], smoothstep(1.0, 2.0, t));
+  return mix(c, uPalette[3], smoothstep(2.0, 3.0, t));
+}
+
+/** Round pits scattered over the surface: depth below and rim above zero. */
+float craters(vec3 p) {
+  vec3 cell = floor(p);
+  float h = 0.0;
+  for (int x = -1; x <= 1; x++)
+  for (int y = -1; y <= 1; y++)
+  for (int z = -1; z <= 1; z++) {
+    vec3 c = cell + vec3(x, y, z);
+    vec3 r = hash3(c) * 0.5 + 0.5;
+    float size = 0.15 + 0.4 * r.x * r.y;
+    float d = length(p - c - r) / size;
+    h -= (1.0 - smoothstep(0.6, 1.0, d)) * 0.6;
+    float rim = (d - 1.0) * 6.0;
+    h += 0.35 * exp(-rim * rim);
+  }
+  return h;
+}
+
+void main() {
+  // Matches the UV layout of THREE.SphereGeometry.
+  float phi = vUv.x * 6.2831853;
+  float theta = (1.0 - vUv.y) * 3.1415927;
+  vec3 dir = vec3(-cos(phi) * sin(theta), cos(theta), sin(phi) * sin(theta));
+  vec3 p = dir + uSeed * 0.731;
+
