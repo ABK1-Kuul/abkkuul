@@ -25,3 +25,29 @@ float fbm(vec3 p, int octaves) {
   }
   return sum;
 }
+`;
+
+export const screenVertex = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}
+`;
+
+/**
+ * Paints one planet's color (rgb) and height (a) onto an unwrapped map. STYLE
+ * is set per material, so each program compiles only the code it needs.
+ */
+export const bakeFragment = /* glsl */ `
+uniform float uSeed;
+uniform vec3 uPalette[4];
+/** Strength of cloud bands. */
+uniform float uContrast;
+uniform float uStorm;
+uniform float uPolarIce;
+uniform float uTwoFaced;
+uniform float uFine;
+varying vec2 vUv;
+${noise}
+
