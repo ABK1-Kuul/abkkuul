@@ -134,3 +134,30 @@ void main() {
     float pits = craters(p * 3.0) + 0.5 * craters(p * 7.0 + 3.0) + 0.25 * craters(p * 15.0);
     color = ramp(0.45 + base * 0.9 + pits * 0.16);
     height = clamp(0.5 + base * 0.25 + pits * 0.14, 0.0, 1.0);
+    float ice = smoothstep(0.91, 0.94, abs(dir.y) + base * 0.14) * uPolarIce;
+    color = mix(color, vec3(0.9, 0.88, 0.86), ice * 0.9);
+    // The dark side ends in ragged patches, with crater floors filled first.
+    float dark = smoothstep(-0.06, 0.06, dir.x + fbm(p * 3.0, 5) * 0.55 - pits * 0.05) * uTwoFaced;
+    color *= mix(vec3(1.0), vec3(0.13, 0.1, 0.085), dark);
+#endif
+  gl_FragColor = vec4(color, height);
+}
+`;
+
+export const bodyVertex = /* glsl */ `
+varying vec2 vUv;
+varying vec3 vObjectNormal;
+varying vec3 vWorldPosition;
+varying vec3 vCenter;
+varying mat3 vRotation;
+void main() {
+  vUv = uv;
+  vObjectNormal = normalize(position);
+  vec4 world = modelMatrix * vec4(position, 1.0);
+  vWorldPosition = world.xyz;
+  vCenter = modelMatrix[3].xyz;
+  vRotation = mat3(normalize(modelMatrix[0].xyz), normalize(modelMatrix[1].xyz), normalize(modelMatrix[2].xyz));
+  gl_Position = projectionMatrix * viewMatrix * world;
+}
+`;
+
