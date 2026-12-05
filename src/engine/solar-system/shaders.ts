@@ -381,3 +381,28 @@ void main() {
   float miss = length(p - s * along) / uPlanetRadius;
   float lit = max(smoothstep(0.97, 1.03, miss), step(0.0, along));
 
+  vec3 color = uColor * ring.r * light * uSunlight * 1.5 * mix(0.02, 1.0, lit);
+  // Color already includes coverage, so the blending must not apply it again.
+  gl_FragColor = vec4(min(color, 0.98), covered);
+}
+`;
+
+/** Film-style tone curve, then conversion for display. */
+export const outputFragment = /* glsl */ `
+uniform sampler2D tDiffuse;
+varying vec2 vUv;
+void main() {
+  vec3 x = texture2D(tDiffuse, vUv).rgb;
+  x = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+  x *= 1.0 - 0.35 * smoothstep(0.35, 0.85, length(vUv - 0.5));
+  gl_FragColor = vec4(mix(x * 12.92, 1.055 * pow(x, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, x)), 1.0);
+}
+`;
+
+export const satelliteVertex = /* glsl */ `
+/** Color (rgb) and how metallic it is (a), from the model. */
+attribute vec4 color;
+varying vec4 vColor;
+varying vec3 vNormal;
+varying vec3 vWorldPosition;
+void main() {
