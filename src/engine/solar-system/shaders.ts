@@ -188,3 +188,31 @@ uniform sampler2D uRing;
 uniform vec2 uRingSpan;
 #endif
 varying vec2 vUv;
+varying vec3 vObjectNormal;
+varying vec3 vWorldPosition;
+varying vec3 vCenter;
+varying mat3 vRotation;
+
+/** Share of the star still visible past a sphere. */
+float sunPast(vec4 sphere, vec3 L) {
+  vec3 offset = sphere.xyz - vWorldPosition;
+  float along = dot(offset, L);
+  if (along <= 0.0 || sphere.w <= 0.0) return 1.0;
+  float miss = length(offset - L * along);
+  // Shadows soften with distance. Our star is so large for its system that
+  // true softness would erase them, so this treats it as a smaller light.
+  float soft = sphere.w * 0.06 + along * 0.02;
+  return mix(0.04, 1.0, smoothstep(sphere.w - soft, sphere.w + soft, miss));
+}
+
+void main() {
+  vec4 surface = texture2D(uMap, vUv);
+  float dx = texture2D(uMap, vUv + vec2(uTexel.x, 0.0)).a - texture2D(uMap, vUv - vec2(uTexel.x, 0.0)).a;
+  float dy = texture2D(uMap, vUv + vec2(0.0, uTexel.y)).a - texture2D(uMap, vUv - vec2(0.0, uTexel.y)).a;
+
+  vec3 n = normalize(vObjectNormal);
+  vec3 east = normalize(vec3(n.z, 0.0, -n.x) + 1e-5);
+  // Slopes look steeper near the poles because the map is stretched there.
+  float stretch = max(length(n.xz), 0.2);
+  // A flattened planet's ground faces the poles a little more.
+  n = normalize(n / vec3(1.0, uPolar, 1.0));
