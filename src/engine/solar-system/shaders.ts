@@ -273,3 +273,26 @@ void main() {
   vSun = (toLocal * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }
+`;
+
+/** Air beyond a planet's edge, brightest on the sunlit side. */
+export const haloFragment = /* glsl */ `
+uniform vec3 uAtmosphere;
+uniform float uRadius;
+/** Thickness of the air, in planet radii. */
+uniform float uHeight;
+uniform float uSunlight;
+varying vec3 vPosition;
+varying vec3 vCamera;
+varying vec3 vSun;
+
+void main() {
+  vec3 ray = normalize(vPosition - vCamera);
+  vec3 closest = vCamera - ray * dot(vCamera, ray);
+  float height = clamp((length(closest) / uRadius - 1.0) / uHeight, 0.0, 1.0);
+  // Air thins out quickly with height.
+  float density = exp(-height * 3.5) * (1.0 - height);
+  float facing = dot(normalize(closest), normalize(vSun));
+  vec3 air = mix(uAtmosphere * vec3(1.5, 0.75, 0.5), uAtmosphere, smoothstep(-0.1, 0.4, facing));
+  gl_FragColor = vec4(air * density * smoothstep(-0.25, 0.45, facing) * 0.55 * uSunlight, 1.0);
+}
