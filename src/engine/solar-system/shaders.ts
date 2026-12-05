@@ -107,3 +107,30 @@ void main() {
     float front = uStorm * step(0.0, dot(dir, eye));
     lat += front * sign(q.y) * exp(-r * r * 0.6) * 0.7;
     float band = 0.5 + 0.5 * sin(lat * 3.0 + fbm(vec3(uSeed, lat * 1.3, 0.5), 3) * 4.0);
+    band = mix(band, 0.5 + swirl, 0.35);
+    color = ramp(mix(0.62, band, uContrast));
+    float spiral = 0.5 + 0.5 * sin(r * 8.0 - atan(q.y, q.x) + fbm(p * 14.0, 4) * 6.0);
+    float storm = front * (1.0 - smoothstep(0.5, 1.05, r));
+    color = mix(color, ramp(0.9 - 0.3 * exp(-r * r * 4.0) - 0.2 * spiral), storm * 0.85);
+    height = 0.5 + swirl * 0.06;
+#elif STYLE == 2
+    // Cracked: bright ridges over dark plates.
+    vec3 q = p * 2.2 + fbm(p * 3.0, 4) * 0.7;
+    float ridge = max(1.0 - abs(fbm(q, 6)) * 4.5, 0.0);
+    float h = ridge * ridge * ridge * 0.75 + fbm(p * 4.0, 5) * 0.5 + 0.18;
+    // Long, thin scratches that cross each other.
+    vec3 bend = p * 1.5 + fbm(p * 1.5, 3) * 0.5;
+    float lines = 0.0;
+    for (int i = 0; i < 3; i++) {
+      float near = abs(gnoise(bend * (1.4 + float(i) * 0.9) + float(i) * 7.3));
+      lines = max(lines, (1.0 - smoothstep(0.0, 0.022 + float(i) * 0.01, near)) * (1.0 - float(i) * 0.2));
+    }
+    h = clamp(mix(h, lines * 0.8 + fbm(p * 3.0, 5) * 0.45 + 0.12, uFine), 0.0, 1.0);
+    color = ramp(h);
+    height = 0.5 - h * 0.25;
+#else
+    // Cratered: dusty ground with pits of several sizes.
+    float base = fbm(p * 2.4, 6);
+    float pits = craters(p * 3.0) + 0.5 * craters(p * 7.0 + 3.0) + 0.25 * craters(p * 15.0);
+    color = ramp(0.45 + base * 0.9 + pits * 0.16);
+    height = clamp(0.5 + base * 0.25 + pits * 0.14, 0.0, 1.0);
