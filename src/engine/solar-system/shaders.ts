@@ -353,3 +353,31 @@ void main() {
   vec4 ring = texture2D(uRing, vec2(t, 0.5));
   float depth = ring.a * 3.0;
 
+  vec3 L = normalize(vSun - vPosition);
+  vec3 V = normalize(vCamera - vPosition);
+  // Slanted light crosses more of the layer.
+  float sun = max(abs(L.z), 0.06);
+  float view = max(abs(V.z), 0.06);
+  float covered = 1.0 - exp(-depth / view);
+
+  float light;
+  if (L.z * V.z > 0.0) {
+    light = sun / (sun + view) * (1.0 - exp(-depth * (1.0 / sun + 1.0 / view)));
+  } else {
+    float gap = sun - view;
+    if (abs(gap) < 0.01) gap = 0.01;
+    light = abs(sun / gap * (exp(-depth / sun) - exp(-depth / (sun - gap))));
+  }
+  // Particles hide their own shadows when the star is right behind the viewer,
+  // and glow when it is right behind them.
+  float phase = dot(L, V);
+  light *= 1.0 + 0.5 * exp((phase - 1.0) * 60.0) + 1.5 * pow(max(-phase, 0.0), 8.0);
+
+  // The planet's shadow. Dividing by its height makes the planet a ball.
+  vec3 squash = vec3(1.0, 1.0, uPolar);
+  vec3 p = vPosition / squash;
+  vec3 s = normalize(L / squash);
+  float along = dot(p, s);
+  float miss = length(p - s * along) / uPlanetRadius;
+  float lit = max(smoothstep(0.97, 1.03, miss), step(0.0, along));
+
