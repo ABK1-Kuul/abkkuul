@@ -161,3 +161,30 @@ void main() {
 }
 `;
 
+/**
+ * Planet or moon surface. The star is the only light and sits at the world
+ * origin. OCCLUDERS is how many spheres may block it; RING adds ring shadows;
+ * PLANETSHINE adds light reflected by the first occluder, a moon's planet.
+ */
+export const planetFragment = /* glsl */ `
+uniform sampler2D uMap;
+uniform vec2 uTexel;
+#ifdef PLANETSHINE
+uniform vec3 uShine;
+#endif
+uniform vec3 uAtmosphere;
+/** How strongly the air shows at the edge. 0 for airless worlds. */
+uniform float uAir;
+uniform float uRelief;
+uniform float uSea;
+uniform float uSunlight;
+/** Height from pole to pole, relative to the width. */
+uniform float uPolar;
+/** Center and radius of each body that can block the star. */
+uniform vec4 uOccluders[OCCLUDERS];
+#ifdef RING
+uniform sampler2D uRing;
+/** Inner edge, outer edge. */
+uniform vec2 uRingSpan;
+#endif
+varying vec2 vUv;
