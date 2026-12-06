@@ -182,3 +182,40 @@ export class SolarSystemAdapter implements ExplorableScene {
         start = distance;
         this.systemView.copy(back);
       }
+    }
+    return { surface: 0, min: STAR_RADIUS * 2.2, max, start: Math.min(start, max) };
+  }
+
+  keepClear(position: THREE.Vector3) {
+    const push = (center: THREE.Vector3, distance: number) => {
+      if (position.distanceToSquared(center) >= distance * distance) return;
+      position.sub(center);
+      if (position.lengthSq() === 0) position.copy(UP);
+      position.setLength(distance).add(center);
+    };
+    push(CENTER, STAR_RADIUS * 1.5);
+    for (const { worldPosition, frameRadius } of this.engine?.planets ?? []) {
+      push(worldPosition, frameRadius * 1.8);
+    }
+  }
+
+  getShot(focusId: string | null, shot: CameraShot) {
+    shot.fov = FOV;
+    shot.roll = 0;
+    shot.drift = 0;
+    shot.stepBack = 1;
+    shot.lean = 1;
+
+    const { planet, moon } = this.find(focusId);
+    const satellite = this.engine?.satellites.positionOf(focusId);
+    if (planet) {
+      // Stand between planet and star, turned aside so some night shows.
+      const { worldPosition, frameRadius } = planet;
+      const distance = frameRadius * 7.2;
+      this.toStar.copy(worldPosition).negate().normalize();
+      this.side.crossVectors(UP, this.toStar).normalize();
+      shot.target.copy(worldPosition);
+      shot.position
+        .copy(worldPosition)
+        .addScaledVector(this.toStar, distance * 0.62)
+        .addScaledVector(this.side, distance * 0.76)
