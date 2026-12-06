@@ -403,3 +403,40 @@ export class SolarSystemAdapter implements ExplorableScene {
     center: THREE.Vector3,
     radius: number,
     camera: THREE.PerspectiveCamera,
+    point: THREE.Vector3,
+  ) {
+    const { ray } = this.raycaster;
+    ray.origin.setFromMatrixPosition(camera.matrixWorld);
+    ray.direction.subVectors(point, ray.origin).normalize();
+    const behind = point.distanceToSquared(ray.origin) > center.distanceToSquared(ray.origin);
+    return behind && ray.distanceToPoint(center) < radius;
+  }
+
+  setSize(width: number, height: number, pixelRatio: number) {
+    this.width = width;
+    this.height = height;
+    this.pixelRatio = pixelRatio;
+    this.applySize();
+  }
+
+  setQuality(quality: Quality) {
+    this.quality = quality;
+    this.applySize();
+  }
+
+  restoreContext() {
+    if (!this.engine) return;
+    compile(this.engine);
+    for (const map of surfaceMaps(this.engine)) map.paint(this.engine.renderer);
+  }
+
+  dispose() {
+    const { engine } = this;
+    if (!engine) return;
+    this.engine = null;
+    for (const planet of engine.planets) planet.dispose();
+    for (const map of Object.values(engine.moonMaps)) map.dispose();
+    engine.marker.dispose();
+    engine.links.dispose();
+    engine.satellites.dispose();
+    engine.star.geometry.dispose();
