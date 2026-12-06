@@ -552,3 +552,36 @@ function createEngine(
   // The same kind of star field as the black-hole scene, for one shared sky.
   const starfield = new Stars({ scene });
 
+  const star = new THREE.Mesh(
+    new THREE.SphereGeometry(STAR_RADIUS, 64, 48),
+    new THREE.ShaderMaterial({
+      vertexShader: bodyVertex,
+      fragmentShader: starFragment,
+      uniforms: { uTime: { value: 0 } },
+    }),
+  );
+  scene.add(star);
+
+  const mapWidth = quality === "high" ? 2048 : 1024;
+  const moonMaps = createMoonMaps();
+  const countProjects = (skill: string) =>
+    sources.filter(({ moons }) => moons.some((moon) => moon.skill === skill)).length;
+  const planets = sources.map(
+    (source, index) =>
+      new PlanetBody(
+        source,
+        createOrbit(source.appearance.orbit, index),
+        mapWidth,
+        moonMaps,
+        countProjects,
+      ),
+  );
+  for (const planet of planets) scene.add(planet.root);
+  const satellites = new Satellites(jobs.map(({ id }) => id));
+  const shared = sources.flatMap(({ moons }) => moons.map(({ skill }) => countProjects(skill) - 1));
+  const links = new ConnectionLines(
+    Math.max(...shared, ...jobs.map(({ projectIds }) => projectIds.length)),
+  );
+  const marker = new MoonMarker();
+  scene.add(satellites.root, links.root, marker.object);
+
