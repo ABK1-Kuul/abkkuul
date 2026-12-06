@@ -256,3 +256,37 @@ export class SolarSystemAdapter implements ExplorableScene {
       shot.position.set(1.5, 7, 13.5);
       shot.offsetX = 0.24;
       shot.offsetY = 0.22;
+    } else if (focusId === "system") {
+      shot.target.set(0, 0, 0);
+      shot.position.copy(this.systemView).multiplyScalar(50);
+    } else {
+      shot.target.set(0, 0, 0);
+      shot.position.set(-7, 20, 37);
+      shot.offsetX = 0.14;
+      shot.offsetY = 0.2;
+    }
+  }
+
+  /**
+   * Moves a planet's shot to one of its moons. The camera keeps mostly to the
+   * day side, and leans outward so the planet is often in the background.
+   */
+  private frameMoon(planet: PlanetBody, moon: number, shot: CameraShot) {
+    const { worldPosition, radius } = planet;
+    planet.locateMoon(moon, shot.target);
+    this.side.subVectors(shot.position, worldPosition).normalize();
+    this.outward.subVectors(shot.target, worldPosition).normalize();
+    this.side.addScaledVector(this.outward, 0.65).addScaledVector(UP, 0.35).normalize();
+    // Steps back on tall screens here, because the clearance depends on it.
+    const tall = THREE.MathUtils.clamp(this.height / this.width, 1, 1.8);
+    const distance = radius * MOON_SHOT_DISTANCE * THREE.MathUtils.lerp(1, tall, 0.35);
+    shot.stepBack = 0;
+    shot.position
+      .copy(shot.target)
+      .addScaledVector(this.side, distance)
+      .sub(worldPosition)
+      .clampLength(radius * MOON_SHOT_CLEARANCE, Infinity)
+      .add(worldPosition);
+    shot.lean = 0;
+  }
+
