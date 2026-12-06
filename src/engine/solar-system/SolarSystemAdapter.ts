@@ -72,3 +72,38 @@ export class SolarSystemAdapter implements ExplorableScene {
   private focusId: string | null = null;
   private selected = false;
   private highlightId: string | null = null;
+  private width = 1;
+  private height = 1;
+  private pixelRatio = 1;
+  private readonly raycaster = new THREE.Raycaster();
+  private readonly toStar = new THREE.Vector3();
+  private readonly side = new THREE.Vector3();
+  private readonly outward = new THREE.Vector3();
+  private readonly point = new THREE.Vector3();
+  private readonly moonPosition = new THREE.Vector3();
+  /** Direction the explorer first sees the system from. */
+  private readonly systemView = new THREE.Vector3(0, 0, 1);
+
+  constructor(
+    private readonly sources: readonly PlanetSource[],
+    /** Jobs, each with the projects it connects to. */
+    private readonly jobs: readonly { id: string; projectIds: readonly string[] }[],
+  ) {}
+
+  async init(renderer: THREE.WebGLRenderer, signal: AbortSignal) {
+    const engine = createEngine(renderer, this.sources, this.jobs, this.quality);
+    this.engine = engine;
+    this.updateBodies(0, 0);
+    compile(engine);
+    engine.satellites.load(signal).catch((error: unknown) => {
+      if (!signal.aborted) console.warn("Satellite models unavailable:", error);
+    });
+    await waitForPrograms(renderer, signal);
+    // One map per task, so the opening scene keeps moving meanwhile.
+    for (const map of surfaceMaps(engine)) {
+      if (signal.aborted) return;
+      map.paint(renderer);
+      await nextTask();
+    }
+  }
+
