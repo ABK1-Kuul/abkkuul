@@ -477,3 +477,39 @@ export class SolarSystemAdapter implements ExplorableScene {
       planet.update(elapsed, delta);
     }
 
+    // A still frame has no time to animate, so jump to the end state.
+    const approach = (from: number, to: number) =>
+      delta === 0 ? to : THREE.MathUtils.damp(from, to, 8, delta);
+    const { moonPosition } = this;
+    const reachedRadius =
+      reached.moon !== null ? reached.planet!.locateMoon(reached.moon, moonPosition) : null;
+    marker.update(reachedRadius === null ? null : moonPosition, reachedRadius ?? 0, approach);
+    satellites.update(elapsed);
+    const satellite = job && satellites.positionOf(job.id);
+    if (satellite) moonPosition.copy(satellite);
+    const sourceRadius = satellite
+      ? SATELLITE_RADIUS
+      : source.moon !== null
+        ? source.planet!.locateMoon(source.moon, moonPosition)
+        : null;
+    links.update(
+      sourceRadius === null ? null : { position: moonPosition, radius: sourceRadius },
+      connected.map(({ worldPosition, radius }) => ({ position: worldPosition, radius })),
+      approach,
+    );
+    this.engine.star.material.uniforms.uTime.value = elapsed;
+    this.engine.starfield.update(elapsed);
+  }
+
+  private applySize() {
+    if (!this.engine) return;
+    const { composer, bloomPass } = this.engine;
+    composer.setPixelRatio(this.pixelRatio);
+    composer.setSize(this.width, this.height);
+    if (this.quality === "low") {
+      const scale = this.pixelRatio / 2;
+      bloomPass.setSize(this.width * scale, this.height * scale);
+    }
+  }
+}
+
