@@ -107,3 +107,37 @@ export class SolarSystemAdapter implements ExplorableScene {
     }
   }
 
+  update({ elapsed, delta }: FrameContext) {
+    this.updateBodies(elapsed, delta);
+  }
+
+  render(target: THREE.WebGLRenderTarget | null, camera: THREE.PerspectiveCamera) {
+    if (!this.engine) return;
+    const { renderer, composer, renderPass, output, outputQuad, marker, starfield } = this.engine;
+    marker.face(camera);
+    // Stars are too far away to shift as the camera moves.
+    starfield.points.position.copy(camera.position);
+    this.magnify(camera);
+    renderPass.camera = camera;
+    composer.render();
+    output.uniforms.tDiffuse.value = composer.readBuffer.texture;
+    renderer.setRenderTarget(target);
+    outputQuad.render(renderer);
+    renderer.setRenderTarget(null);
+  }
+
+  /** From far away, draws planets larger than life so none is lost. */
+  private magnify(camera: THREE.PerspectiveCamera) {
+    const pixels = this.height / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    for (const planet of this.engine!.planets) {
+      const size = (planet.radius / planet.worldPosition.distanceTo(camera.position)) * pixels;
+      const wanted = this.focusId === "system" ? MIN_PLANET_PIXELS / size : 1;
+      planet.magnification = THREE.MathUtils.clamp(wanted, 1, 2.5);
+    }
+  }
+
+  setFocus(focusId: string | null, selected: boolean) {
+    this.focusId = focusId;
+    this.selected = selected;
+  }
+
