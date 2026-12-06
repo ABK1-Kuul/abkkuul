@@ -440,3 +440,40 @@ export class SolarSystemAdapter implements ExplorableScene {
     engine.links.dispose();
     engine.satellites.dispose();
     engine.star.geometry.dispose();
+    engine.star.material.dispose();
+    engine.starfield.geometry.dispose();
+    engine.starfield.material.dispose();
+    engine.bloomPass.dispose();
+    engine.composer.dispose();
+    engine.output.dispose();
+    engine.outputQuad.dispose();
+  }
+
+  private updateBodies(elapsed: number, delta: number) {
+    if (!this.engine) return;
+    const { planets, satellites, marker, links } = this.engine;
+    const focused = this.find(this.focusId);
+    const reached = this.find(this.highlightId);
+    // Connections belong to the moon being reached for, or else the chosen one.
+    const source = reached.moon !== null ? reached : focused;
+    const skill = source.moon !== null ? source.planet?.skills[source.moon] : undefined;
+    // A satellite connects to the projects of its job.
+    const job =
+      skill === undefined
+        ? (this.jobs.find(({ id }) => id === this.highlightId) ??
+          this.jobs.find(({ id }) => id === this.focusId))
+        : undefined;
+    const connected = planets.filter((planet) =>
+      skill !== undefined
+        ? planet !== source.planet && planet.skills.includes(skill)
+        : job?.projectIds.includes(planet.id),
+    );
+    for (const planet of planets) {
+      planet.near = planet === focused.planet;
+      planet.highlighted =
+        planet.id === this.highlightId ||
+        (this.selected && planet.id === this.focusId) ||
+        connected.includes(planet);
+      planet.update(elapsed, delta);
+    }
+
