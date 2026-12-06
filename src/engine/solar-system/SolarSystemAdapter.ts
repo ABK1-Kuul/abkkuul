@@ -141,3 +141,44 @@ export class SolarSystemAdapter implements ExplorableScene {
     this.selected = selected;
   }
 
+  getSurroundings(focusId: string | null): Surroundings {
+    const { planet } = this.find(focusId);
+    // Tall screens see less width, so begin farther away.
+    const tall = THREE.MathUtils.clamp(this.height / this.width, 1, 1.8);
+    if (planet) {
+      // Never closer than just outside the moons.
+      const min = planet.reach * 1.25;
+      const start = Math.max(planet.frameRadius * 7.2, min * 1.5) * tall;
+      return { surface: planet.radius, min, max: start * 2.4, start };
+    }
+    if (this.engine?.satellites.positionOf(focusId)) {
+      return { surface: SATELLITE_RADIUS, min: 1.1, max: 9 * tall, start: 3.5 * tall };
+    }
+    // Far enough to fit the widest orbit between the sides of the screen.
+    const widest = Math.max(...this.sources.map(({ appearance: { orbit } }) =>
+      orbit.distance * (1 + orbit.eccentricity),
+    ));
+    const slope = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    const aspect = Math.min(this.width / this.height, 1.9);
+    // Even from straight above, where the orbits are as tall as they are wide.
+    const max = widest / (slope * Math.min(aspect * 0.9, 0.85));
+    // Begin closer, with everything where it is now just inside the screen,
+    // from whichever side spreads it out best.
+    const { side, outward: back, toStar: up } = this;
+    const bodies = (this.engine?.planets ?? []).map(({ worldPosition }) => worldPosition);
+    for (const { id } of this.jobs) bodies.push(this.engine!.satellites.positionOf(id)!);
+    let start = Infinity;
+    for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 24) {
+      back.setFromSphericalCoords(1, Math.PI / 2 - SYSTEM_ELEVATION, angle);
+      side.crossVectors(UP, back).normalize();
+      up.crossVectors(back, side);
+      let distance = 0;
+      for (const body of bodies) {
+        const across = Math.abs(body.dot(side)) / (slope * aspect * 0.84);
+        const height = Math.abs(body.dot(up)) / (slope * 0.66);
+        distance = Math.max(distance, body.dot(back) + Math.max(across, height));
+      }
+      if (distance < start) {
+        start = distance;
+        this.systemView.copy(back);
+      }
