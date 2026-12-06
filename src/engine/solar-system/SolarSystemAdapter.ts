@@ -219,3 +219,40 @@ export class SolarSystemAdapter implements ExplorableScene {
         .copy(worldPosition)
         .addScaledVector(this.toStar, distance * 0.62)
         .addScaledVector(this.side, distance * 0.76)
+        .addScaledVector(UP, distance * 0.2);
+      if (moon !== null) this.frameMoon(planet, moon, shot);
+      shot.offsetX = 0.2;
+      shot.offsetY = 0.24;
+    } else if (satellite) {
+      // From its sunlit side, where the panels face.
+      this.toStar.copy(satellite).negate().normalize();
+      this.side.crossVectors(UP, this.toStar).normalize();
+      shot.target.copy(satellite);
+      shot.position
+        .copy(satellite)
+        .addScaledVector(this.toStar, 2)
+        .addScaledVector(this.side, 1.9)
+        .addScaledVector(UP, 1.1);
+      // A planet passing close by belongs behind the satellite, not before it.
+      for (const { worldPosition } of this.engine!.planets) {
+        const distance = worldPosition.distanceTo(satellite);
+        const near = 1 - THREE.MathUtils.smoothstep(distance, 4, 10);
+        this.outward.subVectors(satellite, worldPosition).normalize();
+        shot.position.addScaledVector(this.outward, near * 4);
+      }
+      shot.position.sub(satellite).setLength(3).add(satellite);
+      shot.lean = 0.5;
+      shot.offsetX = 0.2;
+      shot.offsetY = 0.24;
+    } else if (focusId === "missions") {
+      // Low enough to see the satellites' orbits rise over the planets'.
+      shot.target.set(0, 0, 0);
+      shot.position.set(-6, 20, 50);
+      shot.offsetX = 0.2;
+      shot.offsetY = 0.22;
+    } else if (focusId === "star") {
+      shot.target.set(0, 0, 0);
+      // High above the orbits, so no planet can pass through the camera.
+      shot.position.set(1.5, 7, 13.5);
+      shot.offsetX = 0.24;
+      shot.offsetY = 0.22;
