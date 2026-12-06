@@ -585,3 +585,42 @@ function createEngine(
   const marker = new MoonMarker();
   scene.add(satellites.root, links.root, marker.object);
 
+  const composer = new EffectComposer(
+    renderer,
+    new THREE.WebGLRenderTarget(1, 1, {
+      type: THREE.HalfFloatType,
+      samples: quality === "low" ? 0 : 4,
+    }),
+  );
+  composer.renderToScreen = false;
+  const renderPass = new RenderPass(scene, new THREE.PerspectiveCamera());
+  // Only the star is brighter than 1, so only the star glows.
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.28, 0.6, 1);
+  composer.addPass(renderPass);
+  composer.addPass(bloomPass);
+
+  const output = new THREE.ShaderMaterial({
+    vertexShader: screenVertex,
+    fragmentShader: outputFragment,
+    uniforms: { tDiffuse: { value: null } },
+    depthTest: false,
+    depthWrite: false,
+  });
+
+  return {
+    renderer,
+    scene,
+    planets,
+    moonMaps,
+    marker,
+    links,
+    satellites,
+    star,
+    starfield,
+    composer,
+    renderPass,
+    bloomPass,
+    output,
+    outputQuad: new FullScreenQuad(output),
+  };
+}
