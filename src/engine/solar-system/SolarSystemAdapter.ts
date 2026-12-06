@@ -366,3 +366,40 @@ export class SolarSystemAdapter implements ExplorableScene {
       // Moons are only named beside their own planet.
       if (!planet.near) return false;
       // From far away the names would pile up.
+      const distance = planet.worldPosition.distanceTo(camera.position);
+      if (distance > planet.radius * MOON_LABEL_RANGE) return false;
+      const moonRadius = planet.locateMoon(moon, out);
+      if (moonRadius === null) return false;
+      if (!highlighted && this.hides(planet.worldPosition, planet.radius, camera, out)) return false;
+      radius = moonRadius;
+    } else if (planet) {
+      const nameAll = (this.focusId === null || exploring) && roomForAll;
+      // Also named while a skill connects to it.
+      if (!planet.highlighted && !nameAll) return false;
+      out.copy(planet.worldPosition);
+      if (this.hides(CENTER, STAR_RADIUS, camera, out)) return false;
+      radius = planet.radius;
+    } else if (id === "star") {
+      if (!highlighted) return false;
+      out.copy(CENTER);
+      radius = STAR_RADIUS;
+    } else {
+      const satellite = satellites.positionOf(id);
+      if (!satellite) return false;
+      const named = this.focusId === "missions" || (exploring && roomForAll);
+      if (!highlighted && !named) return false;
+      out.copy(satellite);
+      if (this.hides(CENTER, STAR_RADIUS, camera, out)) return false;
+      radius = SATELLITE_RADIUS;
+    }
+
+    // Labels hang just below the object, as seen on screen.
+    out.addScaledVector(this.side.setFromMatrixColumn(camera.matrixWorld, 1), -radius * 1.1);
+    return true;
+  }
+
+  /** Whether a sphere blocks the camera's view of a point. */
+  private hides(
+    center: THREE.Vector3,
+    radius: number,
+    camera: THREE.PerspectiveCamera,
