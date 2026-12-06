@@ -326,3 +326,43 @@ export class SolarSystemAdapter implements ExplorableScene {
     return nearest;
   }
 
+  pick(pointer: THREE.Vector2, camera: THREE.PerspectiveCamera) {
+    const moon = this.pickMoon(pointer, camera);
+    if (moon) return moon;
+    this.raycaster.setFromCamera(pointer, camera);
+    const { ray } = this.raycaster;
+    let nearest: string | null = null;
+    let nearestDistance = Infinity;
+    const test = (id: string, center: THREE.Vector3, radius: number) => {
+      const distance = center.distanceTo(ray.origin);
+      const hitRadius = Math.max(radius, distance * MIN_PICK_SIZE);
+      if (distance < nearestDistance && ray.distanceToPoint(center) < hitRadius) {
+        nearest = id;
+        nearestDistance = distance;
+      }
+    };
+    if (!this.engine) return null;
+    const { planets, satellites } = this.engine;
+    test("star", CENTER, STAR_RADIUS);
+    for (const { id, radius, worldPosition } of planets) test(id, worldPosition, radius);
+    for (const { id } of this.jobs) test(id, satellites.positionOf(id)!, SATELLITE_RADIUS);
+    return nearest;
+  }
+
+  setHighlight(id: string | null) {
+    this.highlightId = id;
+  }
+
+  locateLabel(id: string, camera: THREE.PerspectiveCamera, out: THREE.Vector3) {
+    if (!this.engine) return false;
+    const { satellites } = this.engine;
+    const roomForAll = this.width >= LABEL_ALL_WIDTH;
+    const exploring = this.focusId === "system";
+    const highlighted = id === this.highlightId;
+    let radius: number;
+
+    const { planet, moon } = this.find(id);
+    if (planet && moon !== null) {
+      // Moons are only named beside their own planet.
+      if (!planet.near) return false;
+      // From far away the names would pile up.
