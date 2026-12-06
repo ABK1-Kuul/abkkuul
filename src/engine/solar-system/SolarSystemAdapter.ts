@@ -290,3 +290,39 @@ export class SolarSystemAdapter implements ExplorableScene {
     shot.lean = 0;
   }
 
+  /** Splits an object ID into its planet and moon, if it has them. */
+  private find(id: string | null) {
+    const [bodyId, index] = id?.split("/") ?? [];
+    const planet = this.engine?.planets.find((body) => body.id === bodyId);
+    return { planet, moon: planet && index !== undefined ? Number(index) : null };
+  }
+
+  /** The moon nearest to the pointer on screen, at the planet in view. */
+  private pickMoon(pointer: THREE.Vector2, camera: THREE.PerspectiveCamera) {
+    const { planet } = this.find(this.focusId);
+    if (!planet) return null;
+    const { point, height, width } = this;
+    this.raycaster.setFromCamera(pointer, camera);
+    const onPlanet = this.raycaster.ray.distanceToPoint(planet.worldPosition) < planet.radius;
+    const margin = onPlanet ? MOON_PICK_RADIUS_ON_PLANET : MOON_PICK_RADIUS;
+    const pixels = height / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    let nearest: string | null = null;
+    let nearestDistance = Infinity;
+    planet.skills.forEach((_, index) => {
+      const radius = planet.locateMoon(index, point)!;
+      if (this.hides(planet.worldPosition, planet.radius, camera, point)) return;
+      const reach = Math.max(margin, (radius / point.distanceTo(camera.position)) * pixels);
+      point.project(camera);
+      if (point.z > 1) return;
+      const distance = Math.hypot(
+        ((point.x - pointer.x) * width) / 2,
+        ((point.y - pointer.y) * height) / 2,
+      );
+      if (distance < reach && distance < nearestDistance) {
+        nearest = `${planet.id}/${index}`;
+        nearestDistance = distance;
+      }
+    });
+    return nearest;
+  }
+
