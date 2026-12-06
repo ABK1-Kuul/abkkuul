@@ -513,3 +513,42 @@ export class SolarSystemAdapter implements ExplorableScene {
   }
 }
 
+const surfaceMaps = ({ planets, moonMaps }: Engine) => [
+  ...planets.map(({ surface }) => surface),
+  ...Object.values(moonMaps),
+];
+
+/** Starts compiling every shader this scene uses. */
+function compile(engine: Engine) {
+  const { renderer, scene, composer, bloomPass, output } = engine;
+  const target = composer.renderTarget1;
+  compileMaterials(renderer, target, [
+    ...surfaceMaps(engine).map(({ material }) => material),
+    ...bloomMaterials(bloomPass),
+    output,
+  ]);
+  compileMaterials(renderer, null, [output]);
+
+  renderer.setRenderTarget(target);
+  // Hidden objects are skipped, so show everything while compiling.
+  const hidden: THREE.Object3D[] = [];
+  scene.traverse((object) => {
+    if (!object.visible) hidden.push(object);
+  });
+  for (const object of hidden) object.visible = true;
+  renderer.compile(scene, new THREE.PerspectiveCamera());
+  for (const object of hidden) object.visible = false;
+  renderer.setRenderTarget(null);
+}
+
+function createEngine(
+  renderer: THREE.WebGLRenderer,
+  sources: readonly PlanetSource[],
+  jobs: readonly { id: string; projectIds: readonly string[] }[],
+  quality: Quality,
+): Engine {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#07090e");
+  // The same kind of star field as the black-hole scene, for one shared sky.
+  const starfield = new Stars({ scene });
+
