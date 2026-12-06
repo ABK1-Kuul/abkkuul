@@ -35,3 +35,40 @@ const LABEL_ALL_WIDTH = 576;
 /** How close the camera must be to name moons, in planet radii. */
 const MOON_LABEL_RANGE = 18;
 const FOV = 35;
+const UP = new THREE.Vector3(0, 1, 0);
+/** Height the explorer first sees the system from, in radians above the orbits. */
+const SYSTEM_ELEVATION = 0.68;
+/** Smallest size of a planet on screen while exploring the system, in pixels. */
+const MIN_PLANET_PIXELS = 5;
+const CENTER = new THREE.Vector3();
+
+interface Engine {
+  renderer: THREE.WebGLRenderer;
+  scene: THREE.Scene;
+  planets: PlanetBody[];
+  moonMaps: MoonMaps;
+  marker: MoonMarker;
+  links: ConnectionLines;
+  satellites: Satellites;
+  star: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
+  starfield: Stars;
+  composer: EffectComposer;
+  renderPass: RenderPass;
+  bloomPass: UnrealBloomPass;
+  output: THREE.ShaderMaterial;
+  outputQuad: FullScreenQuad;
+}
+
+/**
+ * The portfolio's solar system: one planet per project, one moon per
+ * skill, and one satellite per job.
+ * Structure, orbit trails, and camera framing are adapted from
+ * KyleGough/solar-system; surfaces are generated here, so there are no image
+ * files. Output is display-ready: do not color-convert it again.
+ */
+export class SolarSystemAdapter implements ExplorableScene {
+  private engine: Engine | null = null;
+  private quality: Quality = "high";
+  private focusId: string | null = null;
+  private selected = false;
+  private highlightId: string | null = null;
