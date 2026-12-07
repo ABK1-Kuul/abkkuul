@@ -14,3 +14,20 @@ export function ContactSection() {
         <dl className="facts">
           <div>
             <dt>Email</dt>
+            <dd>
+              <a href={`mailto:${profile.email}`}>{profile.email}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>Phone</dt>
+            <dd>
+              <a href={`tel:${profile.phone.replaceAll(" ", "")}`}>{profile.phone}</a>
+            </dd>
+          </div>
+          {profile.links.map(({ label, href }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>
+                <a href={href}>{href.replace("https://", "")}</a>
+              </dd>
+            </div>
