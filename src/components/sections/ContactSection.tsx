@@ -31,3 +31,19 @@ export function ContactSection() {
                 <a href={href}>{href.replace("https://", "")}</a>
               </dd>
             </div>
+          ))}
+          <div>
+            <dt>Location</dt>
+            <dd>{profile.location}</dd>
+          </div>
+        </dl>
+        <p className="credits">
+          3D scenes adapted from{" "}
+          <a href="https://github.com/ibra-kdbra/black-hole">black-hole</a> by ibra-kdbra and{" "}
+          <a href="https://github.com/KyleGough/solar-system">solar-system</a> by Kyle Gough.
+          Satellite models: <a href="https://github.com/nasa/NASA-3D-Resources">NASA</a>.
+        </p>
+      </div>
+    </section>
+  );
+}
