@@ -26,3 +26,18 @@ export function ProjectsSection() {
         const { id, name, organization, status, tagline } = project;
         return (
           <article
+            key={id}
+            id={projectStop(id)}
+            className="chapter"
+            data-stop={projectStop(id)}
+            data-view={`object:${id}`}
+            aria-labelledby={`${projectStop(id)}-title`}
+          >
+            <div className="panel">
+              <header>
+                <p className="meta">{[organization, status].filter(Boolean).join(" · ")}</p>
+                <h3 id={`${projectStop(id)}-title`} className="stop-name">
+                  {name}
+                </h3>
+                <p className="tagline">{tagline}</p>
+              </header>
