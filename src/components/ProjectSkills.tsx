@@ -8,3 +8,12 @@ export function ProjectSkills({ project }: { project: Project }) {
   return (
     <ul className="skill-links">
       {project.skills.map((skill, index) => (
+        <li key={skill}>
+          <a href={`#${skillPlace(skill, project.id)}`} data-highlight={moonId(project.id, index)}>
+            {skillById(skill).name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
