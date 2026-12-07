@@ -41,3 +41,17 @@ export function ProjectsSection() {
                 </h3>
                 <p className="tagline">{tagline}</p>
               </header>
+              <div>
+                <h4 className="meta">Skills, shown as moons</h4>
+                <ProjectSkills project={project} />
+              </div>
+              <a className="pill" href={`#${projectPanel(id)}`}>
+                Open {name}
+              </a>
+            </div>
+          </article>
+        );
+      })}
+    </section>
+  );
+}
