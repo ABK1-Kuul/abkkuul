@@ -20,3 +20,14 @@ export function ExperienceSection() {
                 {organization}
                 <span>
                   {role}
+                  <br />
+                  {period}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
