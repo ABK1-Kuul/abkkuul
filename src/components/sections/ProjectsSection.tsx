@@ -12,3 +12,17 @@ export function ProjectsSection() {
           <h2 id="projects-title">Projects</h2>
           <p>Each planet is a project, and its moons are the skills behind it.</p>
           <ul className="link-list">
+            {projects.map(({ id, name, tagline }) => (
+              <li key={id}>
+                <a href={`#${projectPanel(id)}`} data-highlight={id}>
+                  {name} <span>{tagline}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      {projects.map((project) => {
+        const { id, name, organization, status, tagline } = project;
+        return (
+          <article
