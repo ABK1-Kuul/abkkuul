@@ -18,3 +18,22 @@ export function MissionPanel({ job }: { job: Job }) {
           {job.points.map((point) => (
             <li key={point}>{point}</li>
           ))}
+        </ul>
+      ) : null}
+      <div>
+        <h3 className="meta">Projects</h3>
+        <ul className="link-list">
+          {projects
+            .filter((project) => job.projectIds.includes(project.id))
+            .map((project) => (
+              <li key={project.id}>
+                <a href={`#${projectPanel(project.id)}`}>
+                  {project.name} <span>{project.tagline}</span>
+                </a>
+              </li>
+            ))}
+        </ul>
+      </div>
+    </DiscoveryPanel>
+  );
+}
