@@ -47,3 +47,28 @@ export function ProjectPanel({ project }: { project: Project }) {
           </ul>
         </div>
       ) : null}
+      {project.skills.length > 0 ? (
+        <div>
+          <h3 className="meta">Skills, shown as moons</h3>
+          <ProjectSkills project={project} />
+        </div>
+      ) : null}
+      {jobs.length > 0 ? (
+        <div>
+          <h3 className="meta">Part of my work at</h3>
+          <ul className="tags">
+            {jobs.map((job) => (
+              <li key={job.id}>
+                <a href={`#${missionPanel(job.id)}`}>{job.organization}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      <nav className="panel-links" aria-label="Other projects">
+        {previous ? <a href={`#${projectPanel(previous.id)}`}>Previous: {previous.name}</a> : null}
+        {next ? <a href={`#${projectPanel(next.id)}`}>Next: {next.name}</a> : null}
+      </nav>
+    </DiscoveryPanel>
+  );
+}
