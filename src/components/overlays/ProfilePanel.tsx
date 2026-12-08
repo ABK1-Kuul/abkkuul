@@ -20,3 +20,25 @@ export function ProfilePanel() {
       </dl>
       <h3>Education</h3>
       <ul className="facts">
+        {profile.education.map(({ school, study, period, note }) => (
+          <li key={school}>
+            <p className="meta">{period}</p>
+            <p>{study}</p>
+            <p>{school}</p>
+            <p>{note}</p>
+          </li>
+        ))}
+      </ul>
+      <dl className="facts">
+        <div>
+          <dt>Talks</dt>
+          <dd>{profile.talks.join(", ")}</dd>
+        </div>
+        <div>
+          <dt>Spoken languages</dt>
+          <dd>{profile.languages.join(", ")}</dd>
+        </div>
+      </dl>
+    </DiscoveryPanel>
+  );
+}
