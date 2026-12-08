@@ -23,3 +23,27 @@ export function ProjectPanel({ project }: { project: Project }) {
       </header>
       <dl className="facts">
         {project.client ? (
+          <div>
+            <dt>Client</dt>
+            <dd>{project.client}</dd>
+          </div>
+        ) : null}
+        <div>
+          <dt>Problem</dt>
+          <dd>{project.problem}</dd>
+        </div>
+        <div>
+          <dt>What I did</dt>
+          <dd>{project.contribution}</dd>
+        </div>
+      </dl>
+      {project.outcomes.length > 0 ? (
+        <div>
+          <h3 className="meta">Results</h3>
+          <ul className="bullets">
+            {project.outcomes.map((outcome) => (
+              <li key={outcome}>{outcome}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
