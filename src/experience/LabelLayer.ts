@@ -40,3 +40,20 @@ export class LabelLayer {
     const ordered = [...this.labels].sort(
       ([, a], [, b]) => Number(b === this.highlighted) - Number(a === this.highlighted),
     );
+    for (const [id, element] of ordered) {
+      if (!scene.locateLabel(id, camera, point)) {
+        show(element, false);
+        continue;
+      }
+      point.project(camera);
+      const x = (point.x * 0.5 + 0.5) * width;
+      const y = (0.5 - point.y * 0.5) * height;
+      const wide = width > height;
+      const left = covered && wide ? contentEdge(width) : 0;
+      const bottom = wide || !covered ? height : height * CLEAR_HEIGHT;
+      const inView = point.z < 1 && x > left && x < width && y > 0 && y < bottom;
+      const half = this.halfWidthOf(element);
+      // Slide labels near an edge inward, so none are cut off.
+      const clamped = THREE.MathUtils.clamp(x, left + half, width - half);
+      const visible =
+        inView &&
