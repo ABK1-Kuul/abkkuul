@@ -48,3 +48,28 @@ void main() {
   float fall = clamp(uProgress * 2.0, 0.0, 1.0);
   float arrive = clamp(uProgress * 2.0 - 1.0, 0.0, 1.0);
 
+  // Zoom blur, strongest around the swap. Noise hides the separate samples.
+  float blur = 0.32 * pow(fall, 4.0) * pow(1.0 - arrive, 4.0);
+  float jitter = hash(dot(gl_FragCoord.xy, vec2(0.0671, 0.5837)));
+  vec3 color = vec3(0.0);
+  for (int i = 0; i < TAPS; i++) {
+    float t = (float(i) + jitter) / float(TAPS);
+    color += texture2D(tScene, 0.5 + fromCenter * (1.0 - blur * t)).rgb;
+  }
+  color /= float(TAPS);
+
+  if (uProgress < 0.5) {
+    color *= 1.0 - smoothstep(0.8, 0.98, fall);
+  } else {
+    float opening = 1.9 * smoothstep(0.0, 0.62, arrive);
+    color *= 1.0 - smoothstep(opening * 0.72, opening + 0.001, radius);
+    // A thin bright rim with a faint glow, echoing the hole's photon ring.
+    float edge = abs(radius - opening * 0.86);
+    float rim = exp(-edge / (0.004 + 0.008 * opening)) + 0.22 * exp(-edge / (0.02 + 0.07 * opening));
+    color += vec3(1.0, 0.86, 0.68) * rim * (1.0 - smoothstep(0.15, 0.5, arrive));
+  }
+
+  color += streaks(p, radius) * smoothstep(0.5, 1.0, fall) * (1.0 - smoothstep(0.1, 0.6, arrive)) * 0.75;
+  gl_FragColor = vec4(min(color, 1.0), 1.0);
+}
+`;
