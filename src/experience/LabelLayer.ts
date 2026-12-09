@@ -57,3 +57,23 @@ export class LabelLayer {
       const clamped = THREE.MathUtils.clamp(x, left + half, width - half);
       const visible =
         inView &&
+        !taken.some(
+          (other) =>
+            Math.abs(other.x - clamped) < other.half + half &&
+            Math.abs(other.y - y) < LABEL_HEIGHT,
+        );
+      if (visible) {
+        taken.push({ x: clamped, y, half });
+        element.style.translate = `${clamped.toFixed(1)}px ${y.toFixed(1)}px`;
+      }
+      show(element, visible);
+    }
+  }
+
+  /** Measured once, because reading layout every frame is slow. */
+  private halfWidthOf(element: HTMLElement) {
+    let half = this.halfWidths.get(element);
+    if (half === undefined) {
+      half = element.offsetWidth / 2 + 4;
+      this.halfWidths.set(element, half);
+    }
