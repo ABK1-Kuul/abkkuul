@@ -86,3 +86,29 @@ export class TransitionManager {
       lerp(Math.PI - 1.28, Math.PI - 0.75, fall),
       1.3 * fall,
     );
+    shot.roll += 0.9 * fall;
+    shot.fov = lerp(shot.fov, 62, fall);
+    const centering = 1 - smoothstep(t, 0, 0.75);
+    shot.offsetX *= centering;
+    shot.offsetY *= centering;
+    shot.drift *= 1 - t;
+    shot.stepBack *= 1 - fall;
+    shot.lean *= 1 - fall;
+  }
+
+  /** Rushes in from far away and settles exactly on `destination`. */
+  arrivalShot(destination: ShotSource): ShotSource {
+    return (shot) => {
+      const t = clamp(this.progress * 2 - 1, 0, 1);
+      const arrival = 1 - (1 - t) ** 2.3;
+      destination(shot);
+      const { axis } = this;
+      axis.subVectors(shot.position, shot.target);
+      const distance = axis.length();
+      axis.multiplyScalar(lerpDistance(ARRIVE_START_DISTANCE, distance, arrival) / distance);
+      shot.position.copy(shot.target).add(axis);
+      shot.roll += 0.9 * (1 - arrival);
+      shot.fov = lerp(62, shot.fov, arrival);
+      shot.offsetX *= arrival;
+      shot.offsetY *= arrival;
+    };
