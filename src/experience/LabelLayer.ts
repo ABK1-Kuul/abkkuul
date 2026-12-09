@@ -77,3 +77,22 @@ export class LabelLayer {
       half = element.offsetWidth / 2 + 4;
       this.halfWidths.set(element, half);
     }
+    return half;
+  }
+
+  /** Brightens one object's name. */
+  highlight(id: string | null) {
+    delete this.highlighted?.dataset.highlighted;
+    this.highlighted = id === null ? undefined : this.labels.get(id);
+    if (this.highlighted) this.highlighted.dataset.highlighted = "";
+  }
+
+  hide() {
+    for (const element of this.labels.values()) show(element, false);
+  }
+}
+
+function show(element: HTMLElement, visible: boolean) {
+  const value = String(visible);
+  if (element.dataset.visible !== value) element.dataset.visible = value;
+}
