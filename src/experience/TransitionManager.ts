@@ -44,3 +44,25 @@ export class TransitionManager {
   private readonly quad = new FullScreenQuad(this.material);
   private readonly axis = new THREE.Vector3();
 
+  /** Whether a passage is under way. */
+  get active() {
+    return this.progress > 0 && this.progress < 1;
+  }
+
+  get scene() {
+    return this.progress < 0.5 ? ("blackhole" as const) : ("solar" as const);
+  }
+
+  /** Starts compiling, so the first passage doesn't stall. */
+  compile(renderer: THREE.WebGLRenderer) {
+    compileMaterials(renderer, null, [this.material]);
+  }
+
+  setSize(width: number, height: number, pixelRatio: number) {
+    this.target.setSize(
+      Math.max(1, Math.floor(width * pixelRatio)),
+      Math.max(1, Math.floor(height * pixelRatio)),
+    );
+    this.material.uniforms.uAspect.value = width / height;
+  }
+
