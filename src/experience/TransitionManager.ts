@@ -112,3 +112,24 @@ export class TransitionManager {
       shot.offsetX *= arrival;
       shot.offsetY *= arrival;
     };
+  }
+
+  /** Draws the scene through the passage effect, onto the canvas. */
+  render(renderer: THREE.WebGLRenderer, scene: SceneModule, camera: THREE.PerspectiveCamera) {
+    scene.render(this.target, camera);
+    this.material.uniforms.uProgress.value = this.progress;
+    renderer.setRenderTarget(null);
+    this.quad.render(renderer);
+  }
+
+  /** Draws a scene unseen, so its data reaches the GPU before it is needed. */
+  preload(scene: SceneModule, camera: THREE.PerspectiveCamera) {
+    scene.render(this.target, camera);
+  }
+
+  dispose() {
+    this.target.dispose();
+    this.material.dispose();
+    this.quad.dispose();
+  }
+}
