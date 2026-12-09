@@ -66,3 +66,23 @@ export class TransitionManager {
     this.material.uniforms.uAspect.value = width / height;
   }
 
+  advance(delta: number, toSolar: boolean) {
+    const seconds = this.progress < 0.5 ? FALL_SECONDS : ARRIVE_SECONDS;
+    const step = (delta / seconds) * 0.5;
+    this.progress = clamp(this.progress + (toSolar ? step : -step), 0, 1);
+  }
+
+  /** The camera's spiral from a view of the hole into the shadow, or back. */
+  fallShot(origin: ShotSource): ShotSource {
+    return (shot) => this.spiral(origin, shot);
+  }
+
+  private spiral(origin: ShotSource, shot: CameraShot) {
+    const t = clamp(this.progress * 2, 0, 1);
+    const fall = t ** 1.8;
+    origin(shot);
+    shot.position.setFromSphericalCoords(
+      lerpDistance(shot.position.length(), FALL_END_DISTANCE, fall),
+      lerp(Math.PI - 1.28, Math.PI - 0.75, fall),
+      1.3 * fall,
+    );
