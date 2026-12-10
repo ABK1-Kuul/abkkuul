@@ -52,3 +52,58 @@ export const openingShot: ShotSource = (shot) => {
   shot.lean = 1;
 };
 
+/** How far scrolling through a whole stop turns the camera, in radians. */
+const LEAN_TURN = 0.24;
+/** How much closer scrolling through a whole stop brings the camera. */
+const LEAN_APPROACH = 0.16;
+const UP = new THREE.Vector3(0, 1, 0);
+
+/** Long flights arc upward, to pass over planets and rings in the way. */
+const ARC = 0.16;
+
+const bearing = (v: THREE.Vector3) => Math.atan2(v.x, v.z);
+
+/** The angle equivalent to `angle` that is closest to `reference`. */
+const nearestAngle = (angle: number, reference: number) =>
+  angle - Math.round((angle - reference) / (2 * Math.PI)) * 2 * Math.PI;
+
+/** Moves around the vertical axis through the star, not straight across it. */
+function swing(from: THREE.Vector3, to: THREE.Vector3, turn: number, t: number, out: THREE.Vector3) {
+  const start = Math.hypot(from.x, from.z);
+  const end = Math.hypot(to.x, to.z);
+  // A point on the axis has no bearing, so it takes the other end's.
+  const angle = start < 0.01 ? bearing(to) - turn * (1 - t) : bearing(from) + turn * t;
+  const radius = THREE.MathUtils.lerp(start, end, t);
+  const y = THREE.MathUtils.lerp(from.y, to.y, t);
+  out.set(Math.sin(angle) * radius, y, Math.cos(angle) * radius);
+}
+
+const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+
+/** The only code that moves the camera. */
+export class CameraDirector {
+  readonly camera = new THREE.PerspectiveCamera(35, 1, 0.1, 1000);
+  private source: ShotSource = openingShot;
+  private readonly shot = createShot();
+  private lean = 0;
+  private leanGoal = 0;
+  private width = 1;
+  private height = 1;
+  private flight: {
+    progress: number;
+    duration: number;
+    distance: number;
+    /** Angle to travel around the star. Updated as the destination moves. */
+    turn: number;
+  } | null = null;
+  private readonly startPosition = new THREE.Vector3();
+  private readonly startAim = new THREE.Vector3();
+  /** The point the camera is looking at. */
+  private readonly aim = new THREE.Vector3();
+  private start = { roll: 0, fov: 35, offsetX: 0, offsetY: 0 };
+  private lens = { roll: 0, fov: 35, offsetX: 0, offsetY: 0 };
+
+  setSize(width: number, height: number) {
+    this.width = width;
+    this.height = height;
+  }
