@@ -50,3 +50,44 @@ export function bindPage(api: ExperienceAPI) {
     point(null, 0, 0);
     api.setView(view);
   };
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const current = entries.findLast((entry) => entry.isIntersecting);
+      if (!current) return;
+      stop = current.target;
+      scrollView = parseView((current.target as HTMLElement).dataset.view);
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(applyView, SETTLE_MS);
+    },
+    { rootMargin: "-50% 0px -50% 0px" },
+  );
+  for (const element of document.querySelectorAll("[data-view]")) observer.observe(element);
+  window.addEventListener("hashchange", applyView, { signal });
+  applyView();
+
+  // How far the middle of the screen is through the current stop.
+  const followScroll = () => {
+    if (!stop) return;
+    const { top, height } = stop.getBoundingClientRect();
+    api.setScroll((window.innerHeight / 2 - top) / height - 0.5);
+  };
+  window.addEventListener("scroll", followScroll, { signal, passive: true });
+
+  /** Finds an object, unless page content is on top of it. */
+  const objectUnder = (event: MouseEvent) => {
+    const covered =
+      event.target instanceof Element && event.target.closest(".panel, .site-header, a, button");
+    return covered ? null : api.pickAt(event.clientX, event.clientY);
+  };
+
+  document.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType === "touch") return;
+      // Links and skills highlight their own object.
+      if (event.target instanceof Element && event.target.closest("[data-highlight]")) return;
+      point(objectUnder(event), event.clientX, event.clientY);
+    },
+    { signal, passive: true },
+  );
