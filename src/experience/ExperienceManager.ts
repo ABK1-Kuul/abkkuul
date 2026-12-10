@@ -344,3 +344,88 @@ export class ExperienceManager implements ExperienceAPI {
     this.reachingMoon = id?.includes("/") ?? false;
     this.drawStill();
   }
+
+  /** Reduced motion draws still frames on demand instead of looping. */
+  setReducedMotion(reduced: boolean) {
+    if (this.destroyed || reduced === this.reducedMotion) return;
+    this.reducedMotion = reduced;
+    // Finish any flight at once; without a loop it would stop halfway.
+    if (reduced) {
+      this.director.setLean(0);
+      this.moveCamera();
+    }
+    this.updateLoop();
+    this.drawStill();
+  }
+
+  on<K extends keyof ExperienceEvents>(
+    type: K,
+    listener: (payload: ExperienceEvents[K]) => void,
+  ) {
+    return this.events.on(type, listener);
+  }
+
+  private readonly resize = () => {
+    const width = this.container.clientWidth;
+    const height = this.container.clientHeight;
+    if (!this.ready || width === 0 || height === 0) return;
+
+    const pixelRatio = Math.min(
+      window.devicePixelRatio,
+      PIXEL_RATIO_CAP[this.quality],
+    );
+    this.renderer.setPixelRatio(pixelRatio);
+    this.renderer.setSize(width, height);
+    this.director.setSize(width, height);
+    this.explore.setHeight(height);
+    this.transition.setSize(width, height, pixelRatio);
+    this.blackHole.setSize(width, height, pixelRatio);
+    if (this.solarReady) this.solarSystem.setSize(width, height, pixelRatio);
+    // Resizing clears the canvas; redraw now so it never flashes empty.
+    this.draw(0);
+  };
+
+  private readonly updateLoop = () => {
+    const shouldRun =
+      this.ready &&
+      !this.contextLost &&
+      !this.reducedMotion &&
+      document.visibilityState === "visible";
+
+    if (!shouldRun) {
+      this.stopLoop();
+    } else if (this.frameId === 0) {
+      this.lastTime = performance.now();
+      this.monitor.reset();
+      this.frameId = requestAnimationFrame(this.tick);
+    }
+  };
+
+  private stopLoop() {
+    cancelAnimationFrame(this.frameId);
+    this.frameId = 0;
+  }
+
+  private readonly tick = (now: number) => {
+    this.frameId = requestAnimationFrame(this.tick);
+    const seconds = Math.max((now - this.lastTime) / 1000, 0);
+    this.lastTime = now;
+    this.draw(Math.min(seconds, MAX_DELTA));
+
+    if (this.loading) return;
+    const lowerQuality = this.monitor.sample(seconds, this.quality);
+    if (lowerQuality) this.setQuality(lowerQuality);
+  };
+
+  private draw(delta: number) {
+    if (this.contextLost) return;
+    this.frame.delta = delta;
+    const speed = this.reachingMoon ? SLOW_TIME : 1;
+    this.timeScale = THREE.MathUtils.damp(this.timeScale, speed, 6, delta);
+    this.frame.step = delta * this.timeScale;
+    this.frame.elapsed += this.frame.step;
+    if (this.blinkTimer === 0) this.updatePassage(delta);
+    this.explore.update(delta);
+    this.updateFall(delta);
+    this.reportEdge();
+
