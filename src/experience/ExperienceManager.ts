@@ -517,3 +517,91 @@ export class ExperienceManager implements ExperienceAPI {
     this.enter(place);
     if (!this.ready) return;
     const { progress } = this.transition;
+    if (progress === (this.wantsSolar ? 1 : 0)) {
+      this.beginPlace();
+      this.moveCamera();
+      this.drawStill();
+    } else {
+      this.blink();
+    }
+  }
+
+  private enter(place: ExplorePlace) {
+    this.place = place;
+    this.falling = false;
+    this.lastFallReport = -1;
+    this.arrivedAt = performance.now();
+    this.updateFocus();
+    this.events.emit("place", place);
+  }
+
+  /** Cuts to the other scene behind a short fade. */
+  private blink() {
+    const cut = () => {
+      this.blinkTimer = 0;
+      this.canvas.style.opacity = "";
+      this.transition.progress = this.wantsSolar ? 1 : 0;
+      this.beginPlace();
+      this.moveCamera(true);
+      this.drawStill();
+    };
+    window.clearTimeout(this.blinkTimer);
+    if (this.reducedMotion) return cut();
+    this.canvas.style.opacity = "0";
+    this.blinkTimer = window.setTimeout(cut, BLINK_MS);
+  }
+
+  /** Points the free camera at the current place. */
+  private beginPlace() {
+    if (!this.exploring) return;
+    const { place } = this;
+    this.around = place;
+    const limits = place.hole
+      ? this.holeLimits()
+      : { ...ALL_AROUND, ...this.solarSystem.getSurroundings(place.id) };
+    this.explore.begin(
+      place.hole ? openingShot : this.solarShot(place.id ?? "system"),
+      limits,
+      createShot(),
+    );
+  }
+
+  private holeLimits() {
+    const { clientWidth, clientHeight } = this.container;
+    const start = 10.5 * THREE.MathUtils.clamp(clientHeight / clientWidth, 1, 1.8);
+    return { ...AROUND_HOLE, min: 0, max: start * 1.25, start, surface: 0 };
+  }
+
+  private zoomAtHole(factor: number) {
+    const { explore } = this;
+    const radius = explore.distance / HOLE_RADIUS;
+    if (!this.falling) {
+      explore.zoom(factor < 1 ? factor ** (1 + PULL / radius) : factor);
+    } else if (factor < 1 || radius > HORIZON) {
+      // Engines can still win, up to the horizon. Past it, nothing can.
+      explore.setDistance(radius * factor ** 1.5 * HOLE_RADIUS);
+    }
+  }
+
+  /** Runs the fall into the hole, and shows it as a falling observer sees it. */
+  private updateFall(delta: number) {
+    const { explore, blackHole } = this;
+    const atHole = this.exploring && this.place.hole && this.blinkTimer === 0;
+    if (!atHole || this.transition.progress > 0) {
+      blackHole.setFall(0, 0);
+      return;
+    }
+    let radius = explore.distance / HOLE_RADIUS;
+    if (radius >= LAST_STABLE_ORBIT) this.falling = false;
+    else if (!this.solarReady) explore.setDistance(LAST_STABLE_ORBIT * HOLE_RADIUS);
+    else if (this.reducedMotion) return this.goTo({ hole: false, id: null });
+    else this.falling = true;
+
+    if (this.falling) {
+      radius = fallFor(radius, delta * FALL_RATE);
+      if (radius < FALL_END) return this.emerge();
+      explore.setDistance(radius * HOLE_RADIUS);
+    }
+    const mix = 1 - THREE.MathUtils.smoothstep(radius, TRACE_FULL, TRACE_FROM);
+    blackHole.setFall(mix, shownSpeed(radius));
+
