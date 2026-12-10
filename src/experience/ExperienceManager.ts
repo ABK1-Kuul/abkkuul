@@ -605,3 +605,88 @@ export class ExperienceManager implements ExperienceAPI {
     const mix = 1 - THREE.MathUtils.smoothstep(radius, TRACE_FULL, TRACE_FROM);
     blackHole.setFall(mix, shownSpeed(radius));
 
+    const report = Math.round(radius * 10);
+    if (report !== this.lastFallReport) {
+      this.lastFallReport = report;
+      this.events.emit("fall", { distance: radius });
+    }
+  }
+
+  /** Out of the hole and into the solar system. This part is fiction. */
+  private emerge() {
+    this.enter({ hole: false, id: null });
+    this.blackHole.setFall(0, 0);
+    this.beginPlace();
+    this.transition.progress = 0.5;
+    this.director.cutTo(this.arrival());
+  }
+
+  private reportEdge() {
+    const atEdge = this.steering && !this.place.hole && this.transition.progress === 1;
+    const { reached, pulled } = this.explore.edge;
+    const edge = { reached: atEdge && reached, pulled: atEdge ? Math.round(pulled * 20) / 20 : 0 };
+    const key = `${edge.reached} ${edge.pulled}`;
+    if (key === this.lastEdge) return;
+    this.lastEdge = key;
+    this.events.emit("edge", edge);
+  }
+
+  /** The free camera's shot. Near the hole, the lens widens to take it in. */
+  private readonly steeredShot: ShotSource = (shot) => {
+    this.explore.shot(shot);
+    if (!this.around.hole) return;
+    const radius = this.explore.distance / HOLE_RADIUS;
+    const { clientWidth, clientHeight } = this.container;
+    const { degToRad, radToDeg } = THREE.MathUtils;
+    const fit = Math.min(1, clientWidth / clientHeight);
+    shot.fov = radToDeg(fallLens(radius, fit, degToRad(shot.fov)));
+  };
+
+  /** Sends the camera to the current view. During a passage, it waits. */
+  private moveCamera(cut = this.reducedMotion) {
+    if (this.blinkTimer !== 0 || this.transition.progress !== (this.wantsSolar ? 1 : 0)) return;
+    const guided = this.view.scene === "solar" ? this.solarShot(this.view.focus) : openingShot;
+    const shot = this.steering ? this.steeredShot : guided;
+    if (cut) this.director.cutTo(shot);
+    else this.director.flyTo(shot);
+  }
+
+  private updateFocus() {
+    if (this.steering) {
+      this.solarSystem.setFocus(this.place.hole ? null : (this.place.id ?? "system"), false);
+    } else if (this.view.scene === "solar") {
+      this.solarSystem.setFocus(this.view.focus, this.view.selected ?? false);
+    } else {
+      this.solarSystem.setFocus(null, false);
+    }
+  }
+
+  private solarShot(focus: string | null): ShotSource {
+    return (shot) => this.solarSystem.getShot(focus, shot);
+  }
+
+  /** Shows a change right away when no loop is running to pick it up. */
+  private drawStill() {
+    if (this.ready && this.frameId === 0) this.draw(0);
+  }
+
+  private readonly handleContextLost = (event: Event) => {
+    // Without this the browser never offers the context back.
+    event.preventDefault();
+    this.contextLost = true;
+    this.updateLoop();
+    this.events.emit("contextlost", undefined);
+  };
+
+  private readonly handleContextRestored = () => {
+    this.contextLost = false;
+    if (this.ready) {
+      this.blackHole.restoreContext();
+      // Also while it is still loading, or its planets would stay unpainted.
+      this.solarSystem.restoreContext();
+      this.resize();
+    }
+    this.updateLoop();
+    this.events.emit("contextrestored", undefined);
+  };
+}
