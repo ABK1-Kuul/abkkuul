@@ -161,3 +161,57 @@ export class CameraDirector {
       const onAxis = Math.min(startAim.length(), shot.target.length()) < 0.01;
       const aimTurn = onAxis
         ? 0
+        : nearestAngle(bearing(shot.target) - bearing(startAim), flight.turn);
+      swing(startPosition, camera.position, flight.turn, t, camera.position);
+      camera.position.y += Math.sin(Math.PI * t) * flight.distance * ARC;
+      swing(startAim, shot.target, aimTurn, t, this.aim);
+      this.lens.roll = THREE.MathUtils.lerp(this.start.roll, shot.roll, t);
+      this.lens.fov = THREE.MathUtils.lerp(this.start.fov, shot.fov, t);
+      this.lens.offsetX = THREE.MathUtils.lerp(this.start.offsetX, shot.offsetX, t);
+      this.lens.offsetY = THREE.MathUtils.lerp(this.start.offsetY, shot.offsetY, t);
+      if (flight.progress === 1) this.flight = null;
+    }
+
+    camera.lookAt(this.aim);
+    camera.rotateZ(this.lens.roll);
+
+    // Slow handheld drift, from the upstream camera rig.
+    const t = elapsed * 0.2;
+    camera.position.x += shot.drift * Math.sin(t) * Math.sin(t * 2.1) * Math.sin(t * 4.3);
+    camera.position.y += shot.drift * Math.sin(t * 1.23) * Math.sin(t * 4.56) * Math.sin(t * 7.89);
+    camera.position.z += shot.drift * Math.sin(t * 3.45) * Math.sin(t * 6.78) * Math.sin(t * 9.01);
+
+    this.applyLens();
+    camera.updateMatrixWorld();
+  }
+
+  /** Puts the camera exactly where the current shot wants it. */
+  private place() {
+    const { camera, shot } = this;
+    this.source(shot);
+    // Tall screens see less width, so step back to keep the subject in frame.
+    const tall = THREE.MathUtils.clamp(this.height / this.width, 1, 1.8);
+    const stepBack = THREE.MathUtils.lerp(1, tall, shot.stepBack);
+    camera.position
+      .subVectors(shot.position, shot.target)
+      .multiplyScalar(stepBack * (1 - this.lean * shot.lean * LEAN_APPROACH))
+      .applyAxisAngle(UP, this.lean * shot.lean * LEAN_TURN)
+      .add(shot.target);
+    this.aim.copy(shot.target);
+    this.lens.roll = shot.roll;
+    this.lens.fov = shot.fov;
+    this.lens.offsetX = shot.offsetX;
+    this.lens.offsetY = shot.offsetY;
+  }
+
+  private applyLens() {
+    const { camera, width, height, lens } = this;
+    const wide = width > height;
+    const x = wide ? -lens.offsetX * width : 0;
+    const y = wide ? 0 : lens.offsetY * height;
+    camera.fov = lens.fov;
+    camera.aspect = width / height;
+    camera.setViewOffset(width, height, x, y, width, height);
+    camera.updateProjectionMatrix();
+  }
+}
