@@ -91,3 +91,53 @@ export function bindPage(api: ExperienceAPI) {
     },
     { signal, passive: true },
   );
+  document.addEventListener(
+    "click",
+    (event) => {
+      const id = objectUnder(event);
+      if (!id) return;
+      // Otherwise an open panel would treat this as a click outside and close.
+      event.stopPropagation();
+      if (!api.choose(id)) openPanelFor(id);
+    },
+    { signal, capture: true },
+  );
+
+  for (const element of document.querySelectorAll<HTMLElement>("[data-highlight]")) {
+    const show = () => {
+      point(null, 0, 0);
+      highlight(element.dataset.highlight ?? null);
+    };
+    const hide = () => highlight(null);
+    element.addEventListener("pointerenter", show, { signal });
+    element.addEventListener("pointerleave", hide, { signal });
+    element.addEventListener(
+      "focus",
+      () => {
+        // A click or a closing panel also moves focus. Only the keyboard points.
+        if (element.matches(":focus-visible")) show();
+      },
+      { signal },
+    );
+    element.addEventListener("blur", hide, { signal });
+  }
+
+  return () => {
+    abort.abort();
+    observer.disconnect();
+    window.clearTimeout(settleTimer);
+    window.clearTimeout(hoverTimer);
+    setCursor(false);
+  };
+}
+
+function setCursor(pointing: boolean) {
+  document.documentElement.toggleAttribute("data-pointing", pointing);
+}
+
+function parseView(value = ""): View {
+  if (value === "blackhole") return { scene: "blackhole" };
+  if (value === "star" || value === "missions") return { scene: "solar", focus: value };
+  if (value.startsWith("object:")) return { scene: "solar", focus: value.slice(7) };
+  return { scene: "solar", focus: null };
+}
