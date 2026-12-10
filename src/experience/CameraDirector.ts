@@ -107,3 +107,57 @@ export class CameraDirector {
     this.width = width;
     this.height = height;
   }
+
+  /**
+   * Scroll position within the current stop, from -0.5 (its start) to 0.5. The
+   * camera eases after it, so scrolling always moves the view a little.
+   */
+  setLean(lean: number) {
+    this.leanGoal = THREE.MathUtils.clamp(lean, -0.5, 0.5);
+  }
+
+  /** Switches immediately. */
+  cutTo(source: ShotSource) {
+    this.source = source;
+    this.flight = null;
+  }
+
+  /** Flies from wherever the camera is now, even in the middle of a flight. */
+  flyTo(source: ShotSource) {
+    const { camera } = this;
+    this.source = source;
+    this.startPosition.copy(camera.position);
+    this.startAim.copy(this.aim);
+    this.start = { ...this.lens };
+
+    // Measure the trip, then step back: the next update starts the flight.
+    this.place();
+    const distance = this.startPosition.distanceTo(camera.position);
+    const turn = nearestAngle(bearing(camera.position) - bearing(this.startPosition), 0);
+    camera.position.copy(this.startPosition);
+    this.aim.copy(this.startAim);
+    this.lens = { ...this.start };
+
+    const duration = THREE.MathUtils.clamp(
+      0.9 + Math.max(distance * 0.06, Math.abs(turn) * 0.65),
+      1.2,
+      2.8,
+    );
+    this.flight = { progress: 0, duration, distance, turn };
+  }
+
+  update(elapsed: number, delta: number) {
+    const { camera, shot, flight } = this;
+    this.lean =
+      delta === 0 ? this.leanGoal : THREE.MathUtils.damp(this.lean, this.leanGoal, 3.5, delta);
+    this.place();
+
+    if (flight) {
+      flight.progress = Math.min(1, flight.progress + delta / flight.duration);
+      const t = ease(flight.progress);
+      const { startPosition, startAim } = this;
+      flight.turn = nearestAngle(bearing(camera.position) - bearing(startPosition), flight.turn);
+      // The aim turns the same way as the camera, so the view stays steady.
+      const onAxis = Math.min(startAim.length(), shot.target.length()) < 0.01;
+      const aimTurn = onAxis
+        ? 0
