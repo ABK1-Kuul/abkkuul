@@ -80,3 +80,94 @@ export class ExperienceManager implements ExperienceAPI {
   private readonly transition = new TransitionManager();
   private readonly explore: ExploreCamera;
 
+  private quality: Quality;
+  private reducedMotion: boolean;
+  private reachingMoon = false;
+  /** Current speed of scene time. Always eases, so nothing jumps. */
+  private timeScale = 1;
+  private started = false;
+  private ready = false;
+  private solarReady = false;
+  /** Loading causes pauses that say nothing about the device's speed. */
+  private loading = true;
+  private view: View = { scene: "blackhole" };
+  /** Focus the camera is arriving at, or leaving from, in the solar system. */
+  private arrivalFocus: string | null = null;
+  private lastFocus: string | null = null;
+  /** The passage now under way leads to the free camera. */
+  private arrivalSteering = false;
+  private exploring = false;
+  private place: ExplorePlace = { hole: true };
+  /** What the free camera circles. Follows `place` once the visitor is there. */
+  private around: ExplorePlace = { hole: true };
+  /** Set on arriving somewhere, so one scroll never crosses two places. */
+  private arrivedAt = 0;
+  private lastZoom = 0;
+  private lastEdge = "";
+  /** The hole has taken over: too close to orbit it. */
+  private falling = false;
+  private lastFallReport = -1;
+  /** Set while the screen is dark between two places. */
+  private blinkTimer = 0;
+  private contextLost = false;
+  private destroyed = false;
+  private frameId = 0;
+  private lastTime = 0;
+
+  /** Throws when WebGL is unavailable. */
+  constructor(options: ExperienceOptions) {
+    const { container, blackHole, solarSystem, quality, reducedMotion } = options;
+    this.container = container;
+    this.blackHole = blackHole;
+    this.solarSystem = solarSystem;
+    this.labels = new LabelLayer(options.labels);
+    this.explore = new ExploreCamera((position) => {
+      if (!this.around.hole) solarSystem.keepClear(position);
+    });
+    this.quality = quality;
+    this.reducedMotion = reducedMotion;
+
+    // A fresh canvas per instance: a canvas whose context was released on
+    // teardown cannot be reused by the next mount.
+    this.canvas = document.createElement("canvas");
+    this.renderer = new THREE.WebGLRenderer({
+      canvas: this.canvas,
+      antialias: true,
+      powerPreference: "high-performance",
+    });
+    this.frame = { delta: 0, step: 0, elapsed: 0, camera: this.director.camera };
+
+    this.resizeObserver = new ResizeObserver(this.resize);
+  }
+
+  async start() {
+    if (this.started || this.destroyed) return;
+    this.started = true;
+
+    this.container.appendChild(this.canvas);
+    this.canvas.addEventListener("webglcontextlost", this.handleContextLost);
+    this.canvas.addEventListener("webglcontextrestored", this.handleContextRestored);
+    document.addEventListener("visibilitychange", this.updateLoop);
+
+    try {
+      await this.blackHole.init(this.renderer, this.abort.signal);
+    } catch (cause) {
+      if (this.destroyed) return;
+      const error = cause instanceof Error ? cause : new Error(String(cause));
+      this.events.emit("error", error);
+      return;
+    }
+    if (this.destroyed) {
+      // destroy() ran while init was pending, so release what init created.
+      this.blackHole.dispose();
+      return;
+    }
+
+    this.ready = true;
+    this.transition.compile(this.renderer);
+    this.blackHole.setQuality(this.quality);
+    this.resize();
+    this.resizeObserver.observe(this.container);
+    this.updateLoop();
+    this.events.emit("ready", undefined);
+    // Let the opening scene appear before loading the next one.
