@@ -429,3 +429,91 @@ export class ExperienceManager implements ExperienceAPI {
     this.updateFall(delta);
     this.reportEdge();
 
+    const { transition, director } = this;
+    const inSolar = transition.scene === "solar";
+    const scene = inSolar ? this.solarSystem : this.blackHole;
+    // Planets move before the camera, which follows them. The black hole reads
+    // the camera, so there the order is reversed.
+    if (inSolar) scene.update(this.frame);
+    director.update(this.frame.elapsed, delta);
+    if (!inSolar) scene.update(this.frame);
+
+    if (transition.active) transition.render(this.renderer, scene, director.camera);
+    else scene.render(null, director.camera);
+
+    if (transition.progress === 1) {
+      const { clientWidth, clientHeight } = this.container;
+      const size = { width: clientWidth, height: clientHeight };
+      const covered = !this.steering;
+      this.labels.update(this.solarSystem, director.camera, size, covered);
+    } else {
+      this.labels.hide();
+    }
+  }
+
+  /** Moves the passage along and gives the camera the shot for each part. */
+  private updatePassage(delta: number) {
+    const { transition, director } = this;
+    const before = transition.progress;
+    // Until the solar system has loaded, stay with the black hole.
+    const toSolar = this.wantsSolar;
+    if (this.reducedMotion) transition.progress = toSolar ? 1 : 0;
+    else transition.advance(delta, toSolar);
+    const after = transition.progress;
+    if (after === before) return;
+
+    if (after === 0 || after === 1) this.arrivedAt = performance.now();
+    if (after === 0) {
+      this.moveCamera(true);
+    } else if (after === 1) {
+      // The visitor may have scrolled on during the passage.
+      const moved =
+        before >= 0.5 &&
+        (this.steering !== this.arrivalSteering ||
+          (!this.steering && this.lastFocus !== this.arrivalFocus));
+      this.moveCamera(this.reducedMotion || !moved);
+    } else if (before === 1) {
+      // Leaving: join the passage smoothly, even in the middle of a flight.
+      director.flyTo(this.arrival());
+    } else if (after >= 0.5 && before < 0.5) {
+      director.cutTo(this.arrival());
+    } else if (after < 0.5 && (before === 0 || before >= 0.5)) {
+      // Out of the solar system, the visitor comes to rest before the hole.
+      if (this.steering) this.beginPlace();
+      director.cutTo(transition.fallShot(this.steering ? this.steeredShot : openingShot));
+    }
+  }
+
+  /** Whether the visitor's own camera applies. An open panel takes over. */
+  private get steering() {
+    const selected = this.view.scene === "solar" && this.view.selected;
+    return this.exploring && !selected;
+  }
+
+  /** Whether the visitor can turn the view right now. */
+  private get canSteer() {
+    const between = this.place.hole && this.transition.progress > 0;
+    return (
+      !this.destroyed && this.steering && !this.falling && !between && this.blinkTimer === 0
+    );
+  }
+
+  /** Whether the current view is in the solar system. */
+  private get wantsSolar() {
+    if (!this.solarReady) return false;
+    return this.steering ? !this.place.hole : this.view.scene === "solar";
+  }
+
+  /** The shot that rushes into the solar system, to wherever it leads now. */
+  private arrival() {
+    this.arrivalFocus = this.lastFocus;
+    this.arrivalSteering = this.steering;
+    const shot = this.steering ? this.steeredShot : this.solarShot(this.arrivalFocus);
+    return this.transition.arrivalShot(shot);
+  }
+
+  /** Goes to a place to explore, or back to the page's own view. */
+  private goTo(place: ExplorePlace) {
+    this.enter(place);
+    if (!this.ready) return;
+    const { progress } = this.transition;
