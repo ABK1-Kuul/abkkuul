@@ -171,3 +171,92 @@ export class ExperienceManager implements ExperienceAPI {
     this.updateLoop();
     this.events.emit("ready", undefined);
     // Let the opening scene appear before loading the next one.
+    await nextTask();
+    if (this.destroyed) return;
+    await this.startSolarSystem();
+    if (!this.destroyed) await this.blackHole.prepareFall(this.renderer, this.abort.signal);
+    this.loading = false;
+    this.monitor.reset();
+  }
+
+  /** Runs after the opening scene is visible, so it never delays it. */
+  private async startSolarSystem() {
+    try {
+      this.solarSystem.setQuality(this.quality);
+      await this.solarSystem.init(this.renderer, this.abort.signal);
+    } catch (error) {
+      // The opening scene still works, so keep it as the backdrop.
+      if (!this.destroyed) console.warn("Solar system unavailable:", error);
+      this.solarSystem.dispose();
+      return;
+    }
+    if (this.destroyed) {
+      this.solarSystem.dispose();
+      return;
+    }
+    this.solarSystem.setQuality(this.quality);
+    this.solarReady = true;
+    this.resize();
+    if (!this.contextLost) this.transition.preload(this.solarSystem, this.director.camera);
+  }
+
+  destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+
+    this.abort.abort();
+    window.clearTimeout(this.blinkTimer);
+    this.stopLoop();
+    this.resizeObserver.disconnect();
+    document.removeEventListener("visibilitychange", this.updateLoop);
+    this.canvas.removeEventListener("webglcontextlost", this.handleContextLost);
+    this.canvas.removeEventListener(
+      "webglcontextrestored",
+      this.handleContextRestored,
+    );
+    this.events.clear();
+    this.labels.hide();
+
+    this.blackHole.dispose();
+    this.solarSystem.dispose();
+    this.transition.dispose();
+    this.renderer.dispose();
+    // Browsers cap live contexts, so release this one without waiting for GC.
+    if (!this.contextLost) this.renderer.forceContextLoss();
+    this.canvas.remove();
+  }
+
+  setQuality(quality: Quality) {
+    if (this.destroyed || quality === this.quality) return;
+    this.quality = quality;
+    if (!this.ready) return;
+    this.blackHole.setQuality(quality);
+    if (this.solarReady) this.solarSystem.setQuality(quality);
+    this.resize();
+  }
+
+  setView(view: View) {
+    const previous = this.view;
+    this.view = view;
+    if (view.scene === "solar") this.lastFocus = view.focus;
+    this.updateFocus();
+    if (this.destroyed || !this.ready) return;
+    // Opening the panel of the object already in view needs no new flight.
+    const sameShot =
+      !this.exploring &&
+      previous.scene === view.scene &&
+      (view.scene === "blackhole" || (previous as typeof view).focus === view.focus);
+    if (!sameShot) this.moveCamera();
+    this.drawStill();
+  }
+
+  setScroll(position: number) {
+    if (this.destroyed || this.reducedMotion) return;
+    this.director.setLean(position);
+  }
+
+  setExploring(exploring: boolean) {
+    if (this.destroyed || exploring === this.exploring) return;
+    this.exploring = exploring;
+    this.goTo({ hole: true });
+  }
