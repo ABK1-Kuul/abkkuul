@@ -260,3 +260,87 @@ export class ExperienceManager implements ExperienceAPI {
     this.exploring = exploring;
     this.goTo({ hole: true });
   }
+
+  look(right: number, down: number) {
+    if (!this.canSteer) return;
+    this.explore.look(right, down);
+    this.drawStill();
+  }
+
+  drag(right: number, down: number) {
+    if (!this.canSteer) return;
+    this.explore.drag(right, down);
+    this.drawStill();
+  }
+
+  grab() {
+    this.explore.grab();
+  }
+
+  release(right: number, down: number) {
+    if (this.canSteer && !this.reducedMotion) this.explore.release(right, down);
+  }
+
+  recenter() {
+    if (!this.canSteer) return;
+    this.explore.recenter();
+    this.drawStill();
+  }
+
+  zoom(factor: number) {
+    if (this.destroyed || !this.steering || this.blinkTimer !== 0) return;
+    const now = performance.now();
+    const sameGesture = now - this.lastZoom < GESTURE_GAP_MS;
+    this.lastZoom = now;
+    if (this.arrivedAt !== 0) {
+      if (sameGesture && now - this.arrivedAt < HOLD_MS) return;
+      this.arrivedAt = 0;
+    }
+    if (this.place.hole) {
+      if (this.transition.progress === 0) this.zoomAtHole(factor);
+    } else if (this.transition.progress === 1 && this.explore.zoom(factor)) {
+      // Pulling away always leads one level up.
+      if (this.place.id === null) this.pullOut();
+      else this.travel(null);
+    }
+    this.drawStill();
+  }
+
+  travel(id: string | null) {
+    if (!this.steering || !this.solarReady) return;
+    if (!this.place.hole && this.place.id === id) return;
+    this.goTo({ hole: false, id });
+  }
+
+  pullOut() {
+    if (!this.canSteer || this.place.hole) return;
+    // Without motion there is no way to show it, so cut.
+    if (this.reducedMotion || this.transition.progress < 1) return this.goTo({ hole: true });
+    this.enter({ hole: true });
+  }
+
+  choose(id: string) {
+    if (!this.canSteer || this.place.hole) return false;
+    // Moons and the star open their card. So does the place already in view.
+    if (id === "star" || id.includes("/") || id === this.place.id) return false;
+    this.travel(id);
+    return true;
+  }
+
+  pickAt(clientX: number, clientY: number) {
+    if (this.destroyed || this.transition.progress < 1 || this.blinkTimer !== 0) return null;
+    const rect = this.container.getBoundingClientRect();
+    this.pointer.set(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      1 - ((clientY - rect.top) / rect.height) * 2,
+    );
+    return this.solarSystem.pick(this.pointer, this.director.camera);
+  }
+
+  setHighlight(id: string | null) {
+    if (this.destroyed) return;
+    this.solarSystem.setHighlight(id);
+    this.labels.highlight(id);
+    this.reachingMoon = id?.includes("/") ?? false;
+    this.drawStill();
+  }
