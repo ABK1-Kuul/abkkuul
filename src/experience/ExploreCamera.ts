@@ -153,3 +153,80 @@ export class ExploreCamera {
     return this.pulled === 1;
   }
 
+  private letGoOfLimit() {
+    this.pulled = 0;
+    this.limitSince = 0;
+    this.limitHolds = true;
+  }
+
+  /** Moves at once, for motion that is not the visitor's. */
+  setDistance(distance: number) {
+    this.goal.radius = distance;
+    this.current.radius = distance;
+  }
+
+  recenter() {
+    this.grab();
+    this.letGoOfLimit();
+    // Take the short way around.
+    const turns = Math.round((this.goal.theta - this.home.theta) / (2 * Math.PI));
+    this.goal.copy(this.home);
+    this.goal.theta += turns * 2 * Math.PI;
+  }
+
+  update(delta: number) {
+    const { goal, current, limits, glide } = this;
+    if (performance.now() - this.lastZoom > PULL_WAIT_MS) {
+      this.pulled = Math.max(0, this.pulled - PULL_FADE * delta);
+    }
+    const phi = clamp(goal.phi, limits.minPolar, limits.maxPolar);
+    const radius = clamp(goal.radius, limits.min, limits.max);
+    if (delta === 0) {
+      goal.phi = phi;
+      goal.radius = radius;
+      current.copy(goal);
+      return;
+    }
+    goal.theta += glide.theta * delta;
+    if (glide.phi !== 0) this.tilt(glide.phi * delta);
+    const slowing = Math.exp(-GLIDE_DECAY * delta);
+    glide.theta *= slowing;
+    glide.phi *= slowing;
+    if (goal.phi !== phi) goal.phi = damp(goal.phi, phi, RETURN_RATE, delta);
+    if (goal.radius !== radius) goal.radius = damp(goal.radius, radius, RETURN_RATE, delta);
+
+    current.theta = damp(current.theta, goal.theta, 18, delta);
+    current.phi = damp(current.phi, goal.phi, 18, delta);
+    current.radius = damp(current.radius, goal.radius, 7, delta);
+  }
+
+  readonly shot: ShotSource = (shot) => {
+    // The base shot supplies the target, which may be a moving planet.
+    this.base(shot);
+    shot.position.copy(shot.target).add(this.offset.setFromSpherical(this.current));
+    this.keepClear(shot.position);
+    shot.offsetX = 0;
+    shot.offsetY = 0;
+    shot.drift = 0;
+    shot.lean = 0;
+    // The distance already allows for the shape of the screen.
+    shot.stepBack = 0;
+  };
+
+  private get radiansPerPixel() {
+    const { surface } = this.limits;
+    if (surface === 0) return OPEN_TURN;
+    const pixelsPerRadian = this.height / 2 / Math.tan(THREE.MathUtils.degToRad(this.fov / 2));
+    const turn = (this.current.radius - surface) / (surface * pixelsPerRadian);
+    return Math.min(turn, OPEN_TURN * 2);
+  }
+
+  /** Tips the view, with growing resistance past a limit. */
+  private tilt(amount: number) {
+    const { goal, limits } = this;
+    const outside =
+      (goal.phi <= limits.minPolar && amount < 0) || (goal.phi >= limits.maxPolar && amount > 0);
+    // Never over the top, where up would become down.
+    goal.phi = clamp(goal.phi + amount * (outside ? RESISTANCE : 1), 0.01, Math.PI - 0.01);
+  }
+}
