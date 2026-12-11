@@ -82,3 +82,78 @@ export function bindExploreInput(surface: HTMLElement, api: ExperienceAPI) {
         swipe = "turn";
         api.zoom(before / Math.max(spread(), 1));
       }
+    },
+    { signal },
+  );
+  const release = (event: PointerEvent) => {
+    const last = pointers.delete(event.pointerId) && pointers.size === 0;
+    if (last && swipe === "turn" && travel > DRAG_THRESHOLD && event.timeStamp - speed.at < REST_MS) {
+      api.release(speed.x, speed.y);
+    }
+    // After a pinch, the finger that stays should not throw the view.
+    speed = { x: 0, y: 0, at: event.timeStamp };
+  };
+  surface.addEventListener("pointerup", release, { signal });
+  surface.addEventListener("pointercancel", release, { signal });
+
+  // The browser still sends a click after a drag; it must not open a planet.
+  window.addEventListener(
+    "click",
+    (event) => {
+      if (event.target === surface && travel > DRAG_THRESHOLD) event.stopPropagation();
+    },
+    { signal, capture: true },
+  );
+
+  // Everywhere, so it also works while the pointer rests on the controls.
+  window.addEventListener(
+    "wheel",
+    (event) => {
+      if (event.target instanceof Element && event.target.closest("dialog")) return;
+      // Sideways scrolling belongs to the chart.
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      const direction = Math.sign(event.deltaY);
+      if (direction === 0) return;
+      const soon = event.timeStamp - wheel.at < REVERSAL_MS;
+      if (soon && direction !== wheel.direction && wheel.reversals === 0) {
+        wheel.reversals = 1;
+        return;
+      }
+      wheel = { direction, at: event.timeStamp, reversals: 0 };
+      // Browsers report a touchpad pinch as a wheel with Ctrl, in hundredths.
+      const perPixel = event.ctrlKey ? 0.01 : 0.0015;
+      const limit = event.ctrlKey ? 20 : 120;
+      const pixels = event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1);
+      api.zoom(Math.exp(Math.max(-limit, Math.min(limit, pixels)) * perPixel));
+    },
+    { signal, passive: false },
+  );
+
+  surface.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const actions: Record<string, () => void> = {
+        ArrowLeft: () => api.look(KEY_TURN, 0),
+        ArrowRight: () => api.look(-KEY_TURN, 0),
+        ArrowUp: () => api.look(0, KEY_TURN),
+        ArrowDown: () => api.look(0, -KEY_TURN),
+        "+": () => api.zoom(ZOOM_STEP),
+        "=": () => api.zoom(ZOOM_STEP),
+        "-": () => api.zoom(1 / ZOOM_STEP),
+        "0": () => api.recenter(),
+      };
+      const action = actions[event.key];
+      if (!action) return;
+      event.preventDefault();
+      action();
+    },
+    { signal },
+  );
+
+  return () => {
+    abort.abort();
+    stopFollowing();
+  };
+}
