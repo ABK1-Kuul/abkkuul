@@ -122,3 +122,122 @@ export function ExploreControls({ api, place, focusView }: ExploreControlsProps)
         </div>
       </div>
 
+      <div className="explore-center">
+        {place.hole ? (
+          <FallGuide api={api} phase={phase} />
+        ) : (
+          <>
+            <EdgeHint api={api} level={destination ? "object" : "system"} />
+            {destination ? <DestinationCard api={api} {...destination} /> : null}
+            <SystemChart api={api} current={place.id} />
+          </>
+        )}
+      </div>
+
+      <div className="explore-side">
+        {place.hole ? (
+          <dl className="reading" data-hidden={phase === "returning" || undefined}>
+            <dt>Escape speed</dt>
+            <dd>
+              <b ref={speedRef}>–</b>{" "}
+              <span>{phase === "inside" ? "fast enough" : "of light"}</span>
+            </dd>
+          </dl>
+        ) : null}
+        <div className="control-pill" role="group" aria-label="Zoom">
+          <Control label="Zoom out" onPress={() => api.zoom(1 / ZOOM_STEP)}>
+            <MinusIcon />
+          </Control>
+          <Control label="Zoom in" onPress={() => api.zoom(ZOOM_STEP)}>
+            <PlusIcon />
+          </Control>
+          <Control
+            label="Reset the view"
+            disabled={place.hole && phase !== "orbit"}
+            onPress={() => api.recenter()}
+          >
+            <ResetIcon />
+          </Control>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+interface ControlProps {
+  label: string;
+  disabled?: boolean;
+  onPress: () => void;
+  children: ReactNode;
+}
+
+const Control = ({ label, disabled = false, onPress, children }: ControlProps) => (
+  <button
+    type="button"
+    aria-label={label}
+    // Stays focusable, so the keyboard is not lost during the fall.
+    aria-disabled={disabled}
+    title={label}
+    onClick={disabled ? undefined : onPress}
+  >
+    {children}
+  </button>
+);
+
+/** Shows the one thing to do at the hole, and then what is happening. */
+function FallGuide({ api, phase }: { api: ExperienceAPI; phase: Phase }) {
+  return (
+    <>
+      {phase === "orbit" ? (
+        <button type="button" className="fall-cue" onClick={() => api.zoom(ZOOM_STEP)}>
+          <MouseCue />
+          <SwipeCue />
+          <span className="for-pointer">Scroll up to fall in</span>
+          <span className="for-touch">Swipe up to fall in</span>
+        </button>
+      ) : null}
+      <p role="status" className="fall-status">
+        {phase === "returning" ? "Back to the black hole" : null}
+        {phase === "falling" ? "Past the last stable orbit. Falling." : null}
+        {phase === "inside" ? "Inside the event horizon. Nothing can turn back." : null}
+      </p>
+      {phase === "returning" ? null : (
+        <button type="button" className="quiet-button" onClick={() => api.travel(null)}>
+          Skip the fall
+        </button>
+      )}
+    </>
+  );
+}
+
+function DestinationCard({ api, name, detail, link }: Destination & { api: ExperienceAPI }) {
+  return (
+    <div className="destination-card">
+      <button type="button" className="pill" onClick={() => api.travel(null)}>
+        <SystemIcon /> Whole system <kbd aria-hidden="true">Esc</kbd>
+      </button>
+      <p>
+        <strong>{name}</strong> <span>{detail}</span>
+      </p>
+      <a className="pill" href={link.href}>
+        {link.text}
+      </a>
+    </div>
+  );
+}
+
+/** Says that zooming out further leaves, and shows how close that is. */
+function EdgeHint({ api, level }: { api: ExperienceAPI; level: "system" | "object" }) {
+  const [edge, setEdge] = useState({ reached: false, pulled: 0 });
+  useEffect(() => api.on("edge", setEdge), [api]);
+  if (!edge.reached) {
+    return level === "system" ? <p className="edge-hint">Choose a destination</p> : null;
+  }
+  return (
+    <p className="edge-hint" data-reached style={{ "--pulled": edge.pulled } as CSSProperties}>
+      {level === "system"
+        ? "Keep zooming out to leave through the black hole"
+        : "Keep zooming out to see the whole system"}
+    </p>
+  );
+}
