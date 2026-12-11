@@ -59,3 +59,62 @@ export function ExploreMode({ api, exploring, onChange }: ExploreModeProps) {
       },
       { signal },
     );
+    window.addEventListener(
+      "hashchange",
+      () => {
+        // After a panel closes, the keyboard steers the view again.
+        if (!document.querySelector("dialog[open]")) surface.focus({ preventScroll: true });
+      },
+      { signal },
+    );
+    document.addEventListener(
+      "click",
+      (event) => {
+        // Going to a chapter resumes the guided journey.
+        if (event.target instanceof Element && event.target.closest(".site-header a")) {
+          onChange(false);
+        }
+      },
+      { signal },
+    );
+
+    return () => {
+      abort.abort();
+      unbindInput();
+      for (const section of sections) section.inert = false;
+      delete document.documentElement.dataset.exploring;
+      api.setExploring(false);
+    };
+  }, [api, exploring, onChange]);
+
+  return (
+    <>
+      {slot &&
+        createPortal(
+          <button
+            ref={toggleRef}
+            type="button"
+            className="pill"
+            aria-pressed={exploring}
+            onClick={() => onChange(!exploring)}
+          >
+            {exploring ? "Exit explore" : "Explore"}
+            {exploring && !atObject ? <kbd aria-hidden="true">Esc</kbd> : null}
+          </button>,
+          slot,
+        )}
+      {exploring ? (
+        <>
+          <div
+            ref={surfaceRef}
+            className="explore-surface"
+            tabIndex={0}
+            role="application"
+            aria-label="3D view. Arrow keys turn the view, plus and minus zoom, 0 resets it. Escape goes from a planet to the whole system, and from there back to the page."
+          />
+          <ExploreControls api={api} place={place} focusView={focusView} />
+        </>
+      ) : null}
+    </>
+  );
+}
