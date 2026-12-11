@@ -75,3 +75,81 @@ export class ExploreCamera {
     return { reached: this.limitSince !== 0, pulled: this.pulled };
   }
 
+  setHeight(height: number) {
+    this.height = height;
+  }
+
+  /** Starts from a guided shot's direction. */
+  begin(base: ShotSource, limits: ExploreLimits, shot: CameraShot) {
+    this.base = base;
+    this.limits = limits;
+    base(shot);
+    this.roll = shot.roll;
+    this.fov = shot.fov;
+    this.home.setFromVector3(this.offset.subVectors(shot.position, shot.target));
+    this.home.radius = limits.start;
+    this.home.phi = clamp(this.home.phi, limits.minPolar, limits.maxPolar);
+    this.goal.copy(this.home);
+    this.current.copy(this.home);
+    this.letGoOfLimit();
+    this.grab();
+  }
+
+  /** Turns the view, in radians to the right and down. */
+  look(right: number, down: number) {
+    // The opening view is upside down, so turn the drag to match the screen.
+    const cos = Math.cos(this.roll);
+    const sin = Math.sin(this.roll);
+    this.goal.theta -= right * cos - down * sin;
+    this.tilt(-(right * sin + down * cos));
+  }
+
+  /** Turns the view by a drag in pixels. Surfaces stay under the pointer. */
+  drag(right: number, down: number) {
+    const turn = this.radiansPerPixel;
+    this.look(right * turn, down * turn);
+  }
+
+  /** Stops a glide. */
+  grab() {
+    this.glide.theta = 0;
+    this.glide.phi = 0;
+  }
+
+  /** Lets go while moving, in pixels per second. */
+  release(right: number, down: number) {
+    const turn = this.radiansPerPixel;
+    const cos = Math.cos(this.roll);
+    const sin = Math.sin(this.roll);
+    const limit = (speed: number) => clamp(speed * turn, -MAX_GLIDE, MAX_GLIDE);
+    this.glide.theta = -limit(right * cos - down * sin);
+    this.glide.phi = -limit(right * sin + down * cos);
+  }
+
+  /**
+   * Multiplies the distance. Returns true when the visitor pulls away past the
+   * limit. The gesture that reaches the limit stops there, so that it can be
+   * seen from; the next one pulls.
+   */
+  zoom(factor: number) {
+    const { goal, limits } = this;
+    const now = performance.now();
+    const fresh = now - this.lastZoom > GESTURE_GAP_MS;
+    this.lastZoom = now;
+    const beyond = goal.radius >= limits.max && factor > 1;
+    const before = goal.radius <= limits.min && factor < 1;
+    goal.radius *= beyond || before ? factor ** RESISTANCE : factor;
+    goal.radius = clamp(goal.radius, limits.min * 0.9, limits.max * 1.12);
+
+    if (goal.radius < limits.max) {
+      this.letGoOfLimit();
+    } else if (!beyond) {
+      this.limitSince ||= now;
+    } else {
+      this.limitSince ||= now;
+      if (fresh || now - this.limitSince > HOLD_MS) this.limitHolds = false;
+      if (!this.limitHolds) this.pulled = Math.min(1, this.pulled + Math.log(factor) / LEAVE_PULL);
+    }
+    return this.pulled === 1;
+  }
+
