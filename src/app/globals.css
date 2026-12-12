@@ -1007,3 +1007,125 @@ kbd {
   color: var(--stellar-gold);
 }
 
+.panel a {
+  text-decoration-color: rgb(229 232 239 / 0.4);
+  text-underline-offset: 0.25em;
+}
+
+.panel a:hover {
+  color: var(--stellar-gold);
+}
+
+.link-list {
+  display: grid;
+}
+
+.link-list a {
+  display: grid;
+  grid-template-columns: minmax(8rem, 2fr) 3fr;
+  gap: 0 1rem;
+  padding-block: 0.55rem;
+  border-top: 1px solid rgb(229 232 239 / 0.12);
+  text-decoration: none;
+}
+
+.link-list span {
+  font-size: 0.9375rem;
+  opacity: 0.8;
+}
+
+.panel-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.pill {
+  padding: 0.5rem 1.1rem;
+  border: 1px solid rgb(232 182 109 / 0.55);
+  border-radius: 2rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.panel > .pill {
+  align-self: flex-start;
+}
+
+.pill:hover {
+  border-color: var(--stellar-gold);
+  color: var(--stellar-gold);
+}
+
+/* A discovery panel floats beside its planet, star, or mission marker. */
+.discovery {
+  position: fixed;
+  inset: calc(var(--header-height) + 0.5rem) auto 1.5rem var(--gutter);
+  width: min(100% - 2 * var(--gutter), 36rem);
+  height: fit-content;
+  max-width: none;
+  max-height: calc(100dvh - var(--header-height) - 2rem);
+  margin: auto 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  color: inherit;
+}
+
+.discovery .panel {
+  width: 100%;
+}
+
+.discovery::backdrop {
+  background: none;
+}
+
+/* Stays in reach while the panel scrolls. */
+.discovery-close {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 1;
+  align-self: flex-end;
+  margin-bottom: -3.75rem;
+}
+
+.discovery-close button {
+  background: var(--space-black);
+}
+
+.discovery header {
+  padding-right: 6rem;
+}
+
+html[data-exploring],
+html:has(.discovery[open]) {
+  overflow: hidden;
+}
+
+/* The open panel replaces the page text, not the scene. */
+main > section {
+  transition: opacity 250ms ease-out;
+}
+
+html[data-exploring] main > section,
+html[data-exploring] .journey,
+html:has(.discovery[open]) main > section,
+html:has(.discovery[open]) .journey,
+html:has(.discovery[open]) .explore-tools {
+  opacity: 0;
+}
+
+html[data-pointing],
+html[data-pointing] .explore-surface,
+html[data-pointing] .discovery {
+  cursor: pointer;
+}
+
+/* Names that follow objects in the scene. */
