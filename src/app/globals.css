@@ -886,3 +886,124 @@ kbd {
 }
 
 /* Content sits on panels; the scene stays visible around them. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: min(100%, 36rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid rgb(229 232 239 / 0.14);
+  border-radius: 0.75rem;
+  background: rgb(7 9 14 / 0.8);
+}
+
+.panel ul,
+.panel ol {
+  padding: 0;
+  list-style: none;
+}
+
+.panel h3 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.panel dt,
+.panel .meta {
+  color: var(--cosmic-blue);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.panel .bullets {
+  display: grid;
+  gap: 0.35rem;
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+
+.panel .bullets ::marker {
+  color: var(--stellar-gold);
+}
+
+.facts {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.1rem;
+}
+
+/* A project's skills. Each opens its card and points out its moon. */
+.skill-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.skill-links a {
+  display: block;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid rgb(128 183 216 / 0.4);
+  border-radius: 2rem;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.skill-links a:hover,
+.skill-links a:focus-visible {
+  border-color: var(--stellar-gold);
+  color: var(--stellar-gold);
+}
+
+.places li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.6rem;
+  border-top: 1px solid rgb(229 232 239 / 0.12);
+}
+
+.places a:first-child {
+  flex: 1;
+  text-decoration: none;
+}
+
+.places [aria-current] {
+  color: var(--stellar-gold);
+}
+
+/* Marks the place in view, for readers who can't tell the colors apart. */
+.places [aria-current]::before {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.5em;
+  border: 1px solid;
+  border-radius: 50%;
+  vertical-align: 0.1em;
+}
+
+.places span {
+  display: block;
+  font-size: 0.9375rem;
+  opacity: 0.8;
+}
+
+.places a:last-child {
+  flex: none;
+  padding-block: 0.4rem;
+  font-size: 0.9375rem;
+}
+
+.tagline {
+  color: var(--stellar-gold);
+}
+
