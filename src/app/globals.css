@@ -775,3 +775,114 @@ kbd {
     opacity: 1;
     translate: none;
   }
+}
+
+/* Low screens, such as a phone on its side. */
+@media (max-height: 30rem) {
+  .explore-tools {
+    inset-block-end: 0.5rem;
+    gap: 0.4rem 0.75rem;
+  }
+
+  .fall-cue svg {
+    height: 1.75rem;
+  }
+
+  .edge-hint:not([data-reached]),
+  [data-level="object"] .system-chart {
+    display: none;
+  }
+}
+
+/* Too narrow for three columns. */
+@media (max-width: 23rem) {
+  .explore-tools {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .explore-center {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+}
+
+.chapter {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  max-width: 48rem;
+  padding: calc(var(--header-height) + 1rem) var(--gutter) 2rem;
+}
+
+/* Keep text readable over the bright disc. */
+.chapter-intro {
+  max-width: none;
+  background: linear-gradient(
+    to right,
+    rgb(7 9 14 / 0.85),
+    rgb(7 9 14 / 0.6) 35%,
+    transparent 60%
+  );
+}
+
+/* The navigation wraps under the brand. */
+@media (max-width: 36rem) {
+  :root {
+    --header-height: 5.5rem;
+  }
+
+  .site-header {
+    background: linear-gradient(var(--space-black) 75%, transparent);
+  }
+
+  .chapter-nav {
+    order: 1;
+    width: 100%;
+  }
+}
+
+@media (orientation: portrait) {
+  .chapter-intro {
+    justify-content: flex-end;
+    padding-bottom: 4rem;
+    background: linear-gradient(transparent 50%, rgb(7 9 14 / 0.9) 75%);
+  }
+}
+
+.chapter h1 {
+  /* Wraps before the bright side of the disc. */
+  max-width: 7.2em;
+  font-size: clamp(2.75rem, 9vw, 6rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.chapter h2,
+.discovery h2 {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.role {
+  color: var(--stellar-gold);
+  font-size: 1.25rem;
+}
+
+.headline {
+  max-width: 34rem;
+  font-size: 1.125rem;
+}
+
+.brand {
+  padding-block: 0.6rem;
+  font-family: var(--font-mono), monospace;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+}
+
+/* Content sits on panels; the scene stays visible around them. */
