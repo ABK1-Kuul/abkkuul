@@ -474,3 +474,74 @@ html[data-exploring] .experience canvas {
   text-decoration-color: rgb(229 232 239 / 0.4);
   text-underline-offset: 0.25em;
 }
+
+.quiet-button:hover {
+  color: var(--stellar-gold);
+}
+
+kbd {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid rgb(229 232 239 / 0.3);
+  border-radius: 0.3rem;
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+@media (hover: none) {
+  kbd {
+    display: none;
+  }
+}
+
+.edge-hint {
+  padding: 0.15rem 0.75rem 0.35rem;
+  background: linear-gradient(var(--stellar-gold), var(--stellar-gold)) bottom center / 0 2px
+    no-repeat;
+  font-size: 0.9375rem;
+  text-align: center;
+  text-shadow: 0 0 0.5rem var(--space-black), 0 0 0.2rem var(--space-black);
+}
+
+.edge-hint[data-reached] {
+  background-size: calc(var(--pulled) * 100%) 2px;
+  transition: background-size 150ms ease-out;
+}
+
+.destination-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  max-width: 100%;
+  padding: 0.5rem;
+  border-radius: 2rem;
+}
+
+.destination-card strong {
+  font-weight: 500;
+}
+
+.destination-card span {
+  font-size: 0.9375rem;
+  opacity: 0.85;
+}
+
+.destination-card .pill {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.4rem;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.destination-card button.pill {
+  border-color: rgb(229 232 239 / 0.3);
+}
+
+.destination-card kbd {
+  margin-left: 0;
+}
+
+/* The system as a chart: every destination in orbit order. */
