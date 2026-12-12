@@ -401,3 +401,76 @@ html[data-exploring] .experience canvas {
 }
 
 @media (hover: none) {
+  .cue-swipe,
+  .for-touch {
+    display: block;
+  }
+
+  .cue-mouse,
+  .for-pointer {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cue-wheel {
+    animation: cue-roll 1.8s ease-in-out infinite;
+  }
+
+  .cue-swipe path {
+    animation: cue-rise 1.8s ease-in-out infinite;
+  }
+
+  .cue-swipe path:nth-child(2) {
+    animation-delay: 0.18s;
+  }
+
+  .cue-swipe path:nth-child(3) {
+    animation-delay: 0.36s;
+  }
+}
+
+@keyframes cue-roll {
+  0% {
+    translate: 0 7px;
+    opacity: 0;
+  }
+
+  35%,
+  60% {
+    opacity: 1;
+  }
+
+  90%,
+  100% {
+    translate: 0 -2px;
+    opacity: 0;
+  }
+}
+
+@keyframes cue-rise {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
+.fall-status {
+  text-align: center;
+  text-shadow: 0 0 0.5rem var(--space-black);
+}
+
+.quiet-button {
+  min-height: 2.5rem;
+  padding: 0.3rem 1rem;
+  border-radius: 2rem;
+  background: rgb(7 9 14 / 0.6);
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-decoration-color: rgb(229 232 239 / 0.4);
+  text-underline-offset: 0.25em;
+}
