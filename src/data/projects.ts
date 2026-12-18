@@ -111,6 +111,10 @@ export const projects: readonly Project[] = [
       "Delivered in five months",
       "Live at both hospitals; St. Paul's came by referral",
     ],
+    highlight: {
+      figure: "About 45 min",
+      text: "average wait, down from almost 2 hours",
+    },
     skills: ["php", "mysql", "windows-server"],
     planet: {
       radius: 1,
@@ -138,6 +142,7 @@ export const projects: readonly Project[] = [
       "700+ biometric attendance devices connected",
       "Fewer attendance disputes and shorter month-end queues at HR",
     ],
+    highlight: { figure: "8,000+", text: "employees across 12 regional branches" },
     skills: ["sqlite", "postgresql", "windows-server", "biometric-devices"],
     planet: {
       radius: 0.98,
@@ -167,6 +172,7 @@ export const projects: readonly Project[] = [
       "5,000+ transactions at each month start",
       "Fewer than 1% of messages needed manual review",
     ],
+    highlight: { figure: "12,000+", text: "drivers and truck owners" },
     skills: ["python", "php"],
     planet: {
       radius: 0.7,
@@ -194,6 +200,10 @@ export const projects: readonly Project[] = [
       "Credentials entered fell by up to 78% (relative)",
       "Click rates fell by up to 10% (relative)",
     ],
+    highlight: {
+      figure: "50%+",
+      text: "more reports of suspicious messages from employees",
+    },
     skills: ["active-directory", "postgresql", "ubuntu-packaging"],
     planet: {
       radius: 0.48,
