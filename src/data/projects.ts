@@ -15,6 +15,7 @@ export const projects: readonly Project[] = [
       "3,900+ installs and sign-ups so far",
       "Surfaces chosen by surveying 25+ developers at two hackathons",
     ],
+    highlight: { figure: "3,900+", text: "installs and sign-ups so far" },
     skills: ["cli", "vs-code-extension", "web-dashboard"],
     planet: {
       radius: 0.42,
@@ -38,6 +39,7 @@ export const projects: readonly Project[] = [
       "37 people booked the first trip (Meskel, Guraghe)",
       "150+ bookings and 100+ on a waitlist for the next event",
     ],
+    highlight: { figure: "150+", text: "bookings for the next event" },
     skills: ["react-native", "telegram-mini-apps"],
     planet: {
       radius: 0.56,
@@ -61,6 +63,7 @@ export const projects: readonly Project[] = [
     contribution:
       "Building on a fork of Adapt, I wrote an embedded SQLite data layer to replace its MongoDB dependency, the Electron packaging, a setup wizard and a React editor.",
     outcomes: ["Used by Iman College", "Used to author RedFox's awareness training"],
+    highlight: { text: "Used by Iman College" },
     skills: ["electron", "sqlite", "react"],
     planet: {
       radius: 0.5,
