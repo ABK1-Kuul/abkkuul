@@ -10,3 +10,5 @@ export const skillPlace = (skillId: string, projectId: string) =>
 
 /** Header element that receives the explore button once 3D is running. */
 export const EXPLORE_SLOT = "explore-slot";
+/** Place in the intro for the same invitation, in more words. */
+export const INTRO_EXPLORE_SLOT = "intro-explore-slot";
