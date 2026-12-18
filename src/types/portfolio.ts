@@ -32,6 +32,11 @@ export interface Project {
   problem: string;
   contribution: string;
   outcomes: readonly string[];
+  /**
+   * The strongest fact, shown before the panel is opened. It must repeat what
+   * the problem or the outcomes already say. Leave it out if there is none.
+   */
+  highlight?: { figure?: string; text: string };
   /** Each skill is drawn as a moon. */
   skills: readonly SkillId[];
   planet: PlanetAppearance;
