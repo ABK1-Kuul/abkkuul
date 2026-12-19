@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { EXPLORE_SLOT } from "@/data/anchors";
+import { EXPLORE_SLOT, INTRO_EXPLORE_SLOT } from "@/data/anchors";
 import { ExploreControls } from "./ExploreControls";
 import { bindExploreInput } from "./exploreInput";
 import type { ExperienceAPI, ExplorePlace } from "./types";
@@ -22,6 +22,7 @@ export function ExploreMode({ api, exploring, onChange }: ExploreModeProps) {
   const placeRef = useRef(place);
   const focusView = useCallback(() => surfaceRef.current?.focus({ preventScroll: true }), []);
   const slot = document.getElementById(EXPLORE_SLOT);
+  const introSlot = document.getElementById(INTRO_EXPLORE_SLOT);
 
   useEffect(
     () =>
@@ -102,6 +103,13 @@ export function ExploreMode({ api, exploring, onChange }: ExploreModeProps) {
             {exploring && !atObject ? <kbd aria-hidden="true">Esc</kbd> : null}
           </button>,
           slot,
+        )}
+      {introSlot &&
+        createPortal(
+          <button type="button" className="pill" onClick={() => onChange(true)}>
+            Fall into the black hole
+          </button>,
+          introSlot,
         )}
       {exploring ? (
         <>
