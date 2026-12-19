@@ -23,7 +23,7 @@ export function ProjectsSection() {
         </div>
       </div>
       {projects.map((project) => {
-        const { id, name, organization, status, tagline } = project;
+        const { id, name, organization, status, tagline, highlight } = project;
         return (
           <article
             key={id}
@@ -41,6 +41,12 @@ export function ProjectsSection() {
                 </h3>
                 <p className="tagline">{tagline}</p>
               </header>
+              {highlight ? (
+                <p className="highlight">
+                  {highlight.figure ? <strong>{highlight.figure}</strong> : null}{" "}
+                  <span>{highlight.text}</span>
+                </p>
+              ) : null}
               <div>
                 <h4 className="meta">Skills, shown as moons</h4>
                 <ProjectSkills project={project} />
