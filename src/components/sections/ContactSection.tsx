@@ -11,6 +11,10 @@ export function ContactSection() {
     >
       <div className="panel">
         <h2 id="contact-title">Contact</h2>
+        <p className="invitation">Tell me about the problem you are trying to solve.</p>
+        <a className="pill pill-primary" href={`mailto:${profile.email}`}>
+          Email me
+        </a>
         <dl className="facts">
           <div>
             <dt>Email</dt>
