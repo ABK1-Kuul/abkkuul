@@ -904,7 +904,8 @@ kbd {
   padding: clamp(1.25rem, 3vw, 2rem);
   border: 1px solid rgb(229 232 239 / 0.14);
   border-radius: 0.75rem;
-  background: rgb(7 9 14 / 0.8);
+  /* Solid enough that moons passing behind do not compete with the text. */
+  background: rgb(7 9 14 / 0.88);
 }
 
 .panel ul,
@@ -1022,7 +1023,7 @@ kbd {
   text-underline-offset: 0.25em;
 }
 
-.panel a:hover {
+.panel a:not(.pill-primary):hover {
   color: var(--stellar-gold);
 }
 
@@ -1060,6 +1061,30 @@ kbd {
   font: inherit;
   text-decoration: none;
   cursor: pointer;
+}
+
+.pill-primary {
+  border-color: var(--stellar-gold);
+  background: var(--stellar-gold);
+  color: var(--space-black);
+  font-weight: 500;
+}
+
+.pill-primary:hover {
+  border-color: var(--starlight);
+  background: var(--starlight);
+  color: var(--space-black);
+}
+
+.intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.intro-actions div .pill {
+  background: rgb(7 9 14 / 0.6);
 }
 
 .panel > .pill {
