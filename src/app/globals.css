@@ -1087,6 +1087,51 @@ kbd {
   background: rgb(7 9 14 / 0.6);
 }
 
+.scroll-cue {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 1rem;
+  border-radius: 1rem;
+  translate: -50% 0;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  text-shadow: 0 0 0.5rem var(--space-black), 0 0 0.2rem var(--space-black);
+}
+
+/* The page moves down, so the wheel rolls down. */
+.scroll-cue .cue-wheel {
+  animation-direction: reverse;
+}
+
+@media (max-height: 40rem) {
+  .scroll-cue {
+    display: none;
+  }
+}
+
+/* The strongest fact about a project. */
+.highlight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.6rem;
+}
+
+.highlight strong {
+  font-size: 1.875rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.invitation {
+  font-size: 1.125rem;
+}
+
 .panel > .pill {
   align-self: flex-start;
 }
