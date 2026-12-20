@@ -8,6 +8,7 @@ import { ProjectsSection } from "@/components/sections/ProjectsSection";
 import { EXPLORE_SLOT, INTRO_EXPLORE_SLOT } from "@/data/anchors";
 import { profile } from "@/data/profile";
 import { ExperienceCanvas } from "@/experience/ExperienceCanvas";
+import { MouseCue, SwipeCue } from "@/experience/ExploreIcons";
 
 export default function Home() {
   return (
@@ -41,6 +42,12 @@ export default function Home() {
             </a>
             <div id={INTRO_EXPLORE_SLOT} />
           </div>
+          <a className="scroll-cue" href="#profile">
+            <MouseCue />
+            <SwipeCue />
+            <span className="for-pointer">Scroll to begin</span>
+            <span className="for-touch">Swipe up to begin</span>
+          </a>
         </section>
         <ProfileSection />
         <ProjectsSection />
