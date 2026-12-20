@@ -381,7 +381,8 @@ html[data-exploring] .experience canvas {
   text-shadow: 0 0 0.5rem var(--space-black);
 }
 
-.fall-cue svg {
+.fall-cue svg,
+.scroll-cue svg {
   height: 2.5rem;
   fill: none;
   stroke: currentColor;
@@ -818,6 +819,7 @@ kbd {
 
 /* Keep text readable over the bright disc. */
 .chapter-intro {
+  position: relative;
   max-width: none;
   background: linear-gradient(
     to right,
@@ -846,15 +848,23 @@ kbd {
 @media (orientation: portrait) {
   .chapter-intro {
     justify-content: flex-end;
-    padding-bottom: 4rem;
+    padding-bottom: 7.5rem;
     background: linear-gradient(transparent 50%, rgb(7 9 14 / 0.9) 75%);
+  }
+}
+
+/* On small phones the text reaches over the disc, so darken more of it. */
+@media (orientation: portrait) and (max-height: 40rem) {
+  .chapter-intro {
+    padding-bottom: 1.5rem;
+    background: linear-gradient(transparent 15%, rgb(7 9 14 / 0.88) 42%);
   }
 }
 
 .chapter h1 {
   /* Wraps before the bright side of the disc. */
   max-width: 7.2em;
-  font-size: clamp(2.75rem, 9vw, 6rem);
+  font-size: clamp(2.75rem, 6.6vw, 6rem);
   font-weight: 500;
   line-height: 1.05;
   letter-spacing: -0.03em;
