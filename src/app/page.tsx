@@ -5,7 +5,7 @@ import { ContactSection } from "@/components/sections/ContactSection";
 import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { ProfileSection } from "@/components/sections/ProfileSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
-import { EXPLORE_SLOT } from "@/data/anchors";
+import { EXPLORE_SLOT, INTRO_EXPLORE_SLOT } from "@/data/anchors";
 import { profile } from "@/data/profile";
 import { ExperienceCanvas } from "@/experience/ExperienceCanvas";
 
@@ -35,6 +35,12 @@ export default function Home() {
           <h1 id="intro-title">{profile.name}</h1>
           <p className="role">{profile.role}</p>
           <p className="headline">{profile.headline}</p>
+          <div className="intro-actions">
+            <a className="pill pill-primary" href="#projects">
+              See my work
+            </a>
+            <div id={INTRO_EXPLORE_SLOT} />
+          </div>
         </section>
         <ProfileSection />
         <ProjectsSection />
