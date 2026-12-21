@@ -54,6 +54,8 @@ export const openingShot: ShotSource = (shot) => {
 
 /** How far scrolling through a whole stop turns the camera, in radians. */
 const LEAN_TURN = 0.24;
+/** Furthest the visitor can tip a guided view up or down, in radians. */
+const MAX_TIP = 0.5;
 /** How much closer scrolling through a whole stop brings the camera. */
 const LEAN_APPROACH = 0.16;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -87,6 +89,10 @@ export class CameraDirector {
   private readonly shot = createShot();
   private lean = 0;
   private leanGoal = 0;
+  /** The visitor's own turn of a guided view, in radians. */
+  private readonly turn = { right: 0, down: 0 };
+  private readonly turnGoal = { right: 0, down: 0 };
+  private readonly side = new THREE.Vector3();
   private width = 1;
   private height = 1;
   private flight: {
@@ -114,6 +120,18 @@ export class CameraDirector {
    */
   setLean(lean: number) {
     this.leanGoal = THREE.MathUtils.clamp(lean, -0.5, 0.5);
+  }
+
+  /** Turns the current view around its subject, as a hand turns a globe. */
+  turnBy(right: number, down: number) {
+    this.turnGoal.right += right;
+    this.turnGoal.down = THREE.MathUtils.clamp(this.turnGoal.down + down, -MAX_TIP, MAX_TIP);
+  }
+
+  /** Eases back to the view as composed. */
+  resetTurn() {
+    this.turnGoal.right = 0;
+    this.turnGoal.down = 0;
   }
 
   /** Switches immediately. */
