@@ -106,6 +106,8 @@ export interface ExperienceAPI {
   setScroll(position: number): void;
   /** Starts free exploration at the black hole, or returns to the page. */
   setExploring(exploring: boolean): void;
+  /** Turns a guided view of the solar system by a mouse drag, in pixels. */
+  turnView(right: number, down: number): void;
   /** Turns the free camera, in radians. */
   look(right: number, down: number): void;
   /** Turns the free camera so the scene stays under the pointer, in pixels. */
