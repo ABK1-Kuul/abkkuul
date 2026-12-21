@@ -27,6 +27,8 @@ import type {
 const MAX_DELTA = 0.1;
 /** Speed of time while a moon is being reached for, so it is easy to catch. */
 const SLOW_TIME = 0.15;
+/** Radians per pixel when the visitor drags a guided view. */
+const GUIDED_TURN = 0.006;
 
 /** Angles for the free camera: from straight above to straight below. */
 const ALL_AROUND = { minPolar: 0.04, maxPolar: Math.PI - 0.04 };
@@ -246,7 +248,10 @@ export class ExperienceManager implements ExperienceAPI {
       !this.exploring &&
       previous.scene === view.scene &&
       (view.scene === "blackhole" || (previous as typeof view).focus === view.focus);
-    if (!sameShot) this.moveCamera();
+    if (!sameShot) {
+      this.director.resetTurn();
+      this.moveCamera();
+    }
     this.drawStill();
   }
 
@@ -258,6 +263,7 @@ export class ExperienceManager implements ExperienceAPI {
   setExploring(exploring: boolean) {
     if (this.destroyed || exploring === this.exploring) return;
     this.exploring = exploring;
+    this.director.resetTurn();
     this.goTo({ hole: true });
   }
 
