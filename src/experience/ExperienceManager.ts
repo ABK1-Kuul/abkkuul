@@ -267,6 +267,12 @@ export class ExperienceManager implements ExperienceAPI {
     this.goTo({ hole: true });
   }
 
+  turnView(right: number, down: number) {
+    if (this.destroyed || this.exploring || this.view.scene !== "solar") return;
+    this.director.turnBy(right * GUIDED_TURN, down * GUIDED_TURN);
+    this.drawStill();
+  }
+
   look(right: number, down: number) {
     if (!this.canSteer) return;
     this.explore.look(right, down);
