@@ -166,8 +166,11 @@ export class CameraDirector {
 
   update(elapsed: number, delta: number) {
     const { camera, shot, flight } = this;
-    this.lean =
-      delta === 0 ? this.leanGoal : THREE.MathUtils.damp(this.lean, this.leanGoal, 3.5, delta);
+    const settle = (from: number, to: number, rate: number) =>
+      delta === 0 ? to : THREE.MathUtils.damp(from, to, rate, delta);
+    this.lean = settle(this.lean, this.leanGoal, 3.5);
+    this.turn.right = settle(this.turn.right, this.turnGoal.right, 10);
+    this.turn.down = settle(this.turn.down, this.turnGoal.down, 10);
     this.place();
 
     if (flight) {
@@ -213,8 +216,12 @@ export class CameraDirector {
     camera.position
       .subVectors(shot.position, shot.target)
       .multiplyScalar(stepBack * (1 - this.lean * shot.lean * LEAN_APPROACH))
-      .applyAxisAngle(UP, this.lean * shot.lean * LEAN_TURN)
-      .add(shot.target);
+      .applyAxisAngle(UP, this.lean * shot.lean * LEAN_TURN - this.turn.right);
+    if (this.turn.down !== 0) {
+      this.side.crossVectors(UP, camera.position).normalize();
+      camera.position.applyAxisAngle(this.side, this.turn.down);
+    }
+    camera.position.add(shot.target);
     this.aim.copy(shot.target);
     this.lens.roll = shot.roll;
     this.lens.fov = shot.fov;
