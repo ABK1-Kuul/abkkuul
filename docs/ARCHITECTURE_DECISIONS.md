@@ -138,6 +138,12 @@ The last stable orbit, at 3 horizon radii, is where the hole takes over. Zooming
 
 **Consequence:** Never widen the lens by hand near the hole: `npm test` fails if the shadow shrinks on screen anywhere on the way in.
 
+## ADR-017 — Lead with choices and proof (2026-12-21)
+
+**Decision:** Approved by the owner. The intro offers two actions, "See my work" and "Fall into the black hole", with a scroll hint. Each project stop shows its strongest fact before the panel is opened. Contact begins with an invitation and an email button.
+
+**Consequence:** `highlight` in `src/data/projects.ts` may only repeat what that project's problem or outcomes already say. A project without a recorded result has no highlight. The button for the black hole appears only where 3D runs; the link to the work is always there.
+
 ## Pending decisions
 
 - Hosting provider.
