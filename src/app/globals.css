@@ -1202,6 +1202,21 @@ html:has(.discovery[open]) .explore-tools {
   opacity: 0;
 }
 
+@media (hover: hover) {
+  html[data-turnable]:not([data-exploring]) {
+    cursor: grab;
+  }
+
+  html[data-turnable] :is(.panel, .site-header, .journey) {
+    cursor: auto;
+  }
+
+  html[data-turning],
+  html[data-turning] * {
+    cursor: grabbing;
+  }
+}
+
 html[data-pointing],
 html[data-pointing] .explore-surface,
 html[data-pointing] .discovery {
