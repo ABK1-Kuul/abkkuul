@@ -89,6 +89,31 @@ export function bindPage(api: ExperienceAPI) {
     return covered ? null : api.pickAt(event.clientX, event.clientY);
   };
 
+  /** Empty space: not text, a control, a panel, or the 3D view in Explore. */
+  const isOpenSpace = (target: EventTarget | null) =>
+    target instanceof Element &&
+    !target.closest(".panel, .site-header, .journey, a, button, dialog, .explore-surface");
+
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      dragged = false;
+      // On touch screens a drag scrolls the page, as it should.
+      if (event.pointerType === "touch" || event.button !== 0) return;
+      const turnable = document.documentElement.hasAttribute("data-turnable");
+      if (!turnable || !isOpenSpace(event.target)) return;
+      drag = { x: event.clientX, y: event.clientY, travel: 0 };
+      event.preventDefault();
+    },
+    { signal },
+  );
+  const endDrag = () => {
+    drag = null;
+    document.documentElement.removeAttribute("data-turning");
+  };
+  document.addEventListener("pointerup", endDrag, { signal });
+  document.addEventListener("pointercancel", endDrag, { signal });
+
   document.addEventListener(
     "pointermove",
     (event) => {
