@@ -5,6 +5,8 @@ import type { ExperienceAPI, View } from "./types";
 const SETTLE_MS = 120;
 /** How often to check that an object is still under a resting pointer. */
 const HOVER_CHECK_MS = 200;
+/** Pointer travel, in pixels, that makes a press a drag and not a click. */
+const DRAG_THRESHOLD = 6;
 
 /**
  * Connects the page to the 3D scene. Elements opt in through attributes:
@@ -25,6 +27,9 @@ export function bindPage(api: ExperienceAPI) {
   let hoveredId: string | null = null;
   let settleTimer = 0;
   let hoverTimer = 0;
+  /** A mouse drag that turns the view, and how far it has gone. */
+  let drag: { x: number; y: number; travel: number } | null = null;
+  let dragged = false;
 
   const highlight = (id: string | null) => {
     if (id === hoveredId) return;
@@ -48,6 +53,9 @@ export function bindPage(api: ExperienceAPI) {
     if (key === currentView) return;
     currentView = key;
     point(null, 0, 0);
+    // A planet, the star or the system can be turned with a mouse.
+    const turnable = view.scene === "solar" && !view.selected;
+    document.documentElement.toggleAttribute("data-turnable", turnable);
     api.setView(view);
   };
 
