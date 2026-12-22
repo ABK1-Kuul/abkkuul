@@ -118,6 +118,17 @@ export function bindPage(api: ExperienceAPI) {
     "pointermove",
     (event) => {
       if (event.pointerType === "touch") return;
+      if (drag) {
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        drag = { x: event.clientX, y: event.clientY, travel: drag.travel + Math.hypot(dx, dy) };
+        if (drag.travel > DRAG_THRESHOLD) {
+          dragged = true;
+          document.documentElement.setAttribute("data-turning", "");
+          api.turnView(dx, dy);
+        }
+        return;
+      }
       // Links and skills highlight their own object.
       if (event.target instanceof Element && event.target.closest("[data-highlight]")) return;
       point(objectUnder(event), event.clientX, event.clientY);
@@ -127,6 +138,12 @@ export function bindPage(api: ExperienceAPI) {
   document.addEventListener(
     "click",
     (event) => {
+      // The browser still sends a click after a drag; it must not open a planet.
+      if (dragged) {
+        dragged = false;
+        event.stopPropagation();
+        return;
+      }
       const id = objectUnder(event);
       if (!id) return;
       // Otherwise an open panel would treat this as a click outside and close.
@@ -161,6 +178,7 @@ export function bindPage(api: ExperienceAPI) {
     window.clearTimeout(settleTimer);
     window.clearTimeout(hoverTimer);
     setCursor(false);
+    document.documentElement.removeAttribute("data-turnable");
   };
 }
 
