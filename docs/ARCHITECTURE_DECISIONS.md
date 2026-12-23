@@ -144,6 +144,18 @@ The last stable orbit, at 3 horizon radii, is where the hole takes over. Zooming
 
 **Consequence:** `highlight` in `src/data/projects.ts` may only repeat what that project's problem or outcomes already say. A project without a recorded result has no highlight. The button for the black hole appears only where 3D runs; the link to the work is always there.
 
+## ADR-018 — Guided views can be turned, and the opening never starts empty (2026-12-23)
+
+**Decision:** From the owner's plan, points 4 and 6.
+
+- At any stop in the solar system, a mouse drag on open space turns the view around its subject. `CameraDirector.turnBy()` adds the turn to the composed shot; it eases back when the stop changes or Explore starts. Touch is left alone, so a finger still scrolls the page.
+- Panels are more solid (88%), so moons passing behind them do not compete with the text.
+- `public/poster-wide.webp` and `poster-tall.webp` are stills of the opening view, placed exactly as the camera frames the hole. The live scene fades in over them. Without WebGL they remain as the backdrop.
+
+**Rejected:** bringing in each card's text as the camera arrives. Holding text back to stage it makes skimming slower.
+
+**Consequence:** after changing the opening shot, the black hole's look, or the intro layout, capture both stills again from the built site with the page's text hidden, and crop the scrollbar's strip.
+
 ## Pending decisions
 
 - Hosting provider.
