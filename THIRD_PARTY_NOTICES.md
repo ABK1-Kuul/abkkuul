@@ -28,7 +28,7 @@ Models, all from [nasa/NASA-3D-Resources](https://github.com/nasa/NASA-3D-Resour
 
 Changes made: merged into one mesh, simplified to about 15,000 triangles, textures turned into vertex colors, scaled to one unit. Credit: NASA. Under [NASA's media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) such material is generally not copyrighted and may be used on personal web pages. Do not show the NASA logo, or suggest that NASA endorses this site, its owner, or the companies the satellites stand for.
 
-`src/app/opengraph-image.jpg` is a screenshot of this site, including the black-hole scene above.
+`src/app/opengraph-image.jpg`, `public/poster-wide.webp` and `public/poster-tall.webp` are screenshots of this site, including the black-hole scene above.
 
 ## License notices
 
