@@ -64,7 +64,33 @@ main:focus {
   );
 }
 
+/*
+ * A still of the opening view, shown until the live scene fades in over it.
+ * It is placed and scaled as the camera frames the hole: 70% across on wide
+ * screens, centered on tall ones, and sized by the screen's height.
+ */
+.experience::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 70%;
+  height: 100%;
+  aspect-ratio: 1585 / 900;
+  background: url("/poster-wide.webp") center / 100% 100%;
+  translate: -70% 0;
+}
+
+@media (orientation: portrait) {
+  .experience::before {
+    left: 50%;
+    aspect-ratio: 885 / 1800;
+    background-image: url("/poster-tall.webp");
+    translate: -50% 0;
+  }
+}
+
 .experience canvas {
+  position: relative;
   display: block;
   opacity: 0;
   transition: opacity 800ms ease-out;
